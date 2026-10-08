@@ -2,7 +2,11 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
 
   <title>OHT Yönetim Paneli</title>
 
@@ -18,8 +22,16 @@
       font-family: Arial, sans-serif;
       color: #f3f7fa;
       background:
-        radial-gradient(circle at top right, #0c315d, transparent 40%),
+        radial-gradient(
+          circle at top right,
+          #0c315d,
+          transparent 40%
+        ),
         #07182d;
+    }
+
+    button {
+      font: inherit;
     }
 
     .panel-header {
@@ -28,8 +40,9 @@
       justify-content: space-between;
       gap: 20px;
       padding: 24px 5%;
-      border-bottom: 1px solid rgba(114, 210, 244, 0.2);
-      background: rgba(7, 24, 45, 0.92);
+      border-bottom:
+        1px solid rgba(114, 210, 244, 0.2);
+      background: rgba(7, 24, 45, 0.94);
     }
 
     .panel-header h1 {
@@ -42,13 +55,51 @@
       font-size: 14px;
     }
 
-    .logout-button {
+    .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .admin-information {
+      padding: 9px 14px;
+      border: 1px solid rgba(114, 210, 244, 0.35);
+      border-radius: 10px;
+      background: rgba(12, 49, 93, 0.55);
+    }
+
+    .admin-information strong {
+      display: block;
+      color: #f3f7fa;
+      font-size: 14px;
+    }
+
+    .admin-information span {
+  display: none;
+}
+
+    .header-button {
+      padding: 10px 15px;
       border: 1px solid #72d2f4;
       border-radius: 10px;
-      padding: 10px 16px;
       color: #f3f7fa;
       background: transparent;
       cursor: pointer;
+    }
+
+    .header-button:hover {
+      color: #07182d;
+      background: #72d2f4;
+    }
+
+    .logout-button {
+      border-color: #ff8d8d;
+    }
+
+    .logout-button:hover {
+      color: white;
+      background: #a8324a;
     }
 
     .panel-main {
@@ -58,14 +109,15 @@
 
     .summary-cards {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 15px;
-      margin-bottom: 25px;
+      margin-bottom: 30px;
     }
 
     .summary-card {
       padding: 20px;
-      border: 1px solid rgba(114, 210, 244, 0.25);
+      border:
+        1px solid rgba(114, 210, 244, 0.25);
       border-radius: 14px;
       background: rgba(12, 49, 93, 0.48);
     }
@@ -82,25 +134,53 @@
       font-size: 28px;
     }
 
+    .filter-panel {
+      margin-bottom: 25px;
+      padding: 20px;
+      border:
+        1px solid rgba(114, 210, 244, 0.22);
+      border-radius: 16px;
+      background: rgba(12, 49, 93, 0.35);
+    }
+
+    .filter-group + .filter-group {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top:
+        1px solid rgba(114, 210, 244, 0.15);
+    }
+
+    .filter-title {
+      margin-bottom: 10px;
+      color: #b9d9e7;
+      font-size: 14px;
+    }
+
     .filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 25px;
+      gap: 9px;
     }
 
     .filter-button {
-      border: 1px solid rgba(114, 210, 244, 0.5);
-      border-radius: 20px;
       padding: 9px 15px;
+      border:
+        1px solid rgba(114, 210, 244, 0.5);
+      border-radius: 20px;
       color: #f3f7fa;
       background: transparent;
       cursor: pointer;
     }
 
+    .filter-button:hover,
     .filter-button.active {
       color: #07182d;
       background: #72d2f4;
+    }
+
+    .results-title {
+      margin-bottom: 18px;
+      font-size: 21px;
     }
 
     .application-list {
@@ -110,7 +190,8 @@
 
     .application-card {
       padding: 22px;
-      border: 1px solid rgba(114, 210, 244, 0.22);
+      border:
+        1px solid rgba(114, 210, 244, 0.22);
       border-radius: 16px;
       background: rgba(23, 34, 49, 0.92);
     }
@@ -134,8 +215,8 @@
     }
 
     .status {
-      border-radius: 20px;
       padding: 7px 12px;
+      border-radius: 20px;
       font-size: 13px;
       white-space: nowrap;
     }
@@ -182,7 +263,12 @@
     .answers {
       margin-top: 15px;
       padding-top: 15px;
-      border-top: 1px solid rgba(114, 210, 244, 0.18);
+      border-top:
+        1px solid rgba(114, 210, 244, 0.18);
+    }
+
+    .answers h3 {
+      font-size: 17px;
     }
 
     .answer-item {
@@ -198,6 +284,11 @@
       color: #72d2f4;
     }
 
+    .answer-item p {
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
     .card-actions {
       display: flex;
       flex-wrap: wrap;
@@ -206,11 +297,21 @@
     }
 
     .status-button {
+      padding: 9px 13px;
       border: 0;
       border-radius: 8px;
-      padding: 9px 13px;
       font-weight: bold;
       cursor: pointer;
+    }
+
+    .status-button:disabled {
+      cursor: wait;
+      opacity: 0.55;
+    }
+
+    .pending-button {
+      color: #07182d;
+      background: #ffd166;
     }
 
     .review-button {
@@ -230,22 +331,107 @@
 
     .empty-message {
       padding: 40px;
-      border: 1px dashed rgba(114, 210, 244, 0.35);
+      border:
+        1px dashed rgba(114, 210, 244, 0.35);
       border-radius: 14px;
       color: #b9d9e7;
       text-align: center;
     }
 
+    .audit-section {
+      display: none;
+      margin-top: 40px;
+      padding: 22px;
+      border:
+        1px solid rgba(114, 210, 244, 0.25);
+      border-radius: 16px;
+      background: rgba(12, 49, 93, 0.35);
+    }
+
+    .audit-section.visible {
+      display: block;
+    }
+
+    .audit-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 18px;
+    }
+
+    .audit-header p {
+      margin-top: 5px;
+      color: #b9d9e7;
+      font-size: 14px;
+    }
+
+    .audit-close-button {
+      padding: 8px 13px;
+      border:
+        1px solid rgba(114, 210, 244, 0.5);
+      border-radius: 8px;
+      color: #f3f7fa;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .audit-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .audit-item {
+      padding: 13px;
+      border-radius: 9px;
+      background: rgba(7, 24, 45, 0.7);
+    }
+
+    .audit-item strong {
+      color: #72d2f4;
+    }
+
+    .audit-item p {
+      margin-top: 5px;
+      color: #b9d9e7;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .audit-item time {
+      display: block;
+      margin-top: 7px;
+      color: #93afbf;
+      font-size: 12px;
+    }
+
+    @media (max-width: 950px) {
+      .summary-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     @media (max-width: 750px) {
-      .summary-cards,
-      .applicant-info {
+      .panel-header,
+      .application-top,
+      .audit-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .header-right {
+        align-items: stretch;
+        width: 100%;
+        flex-direction: column;
+      }
+
+      .applicant-info,
+      .summary-cards {
         grid-template-columns: 1fr;
       }
 
-      .panel-header,
-      .application-top {
-        align-items: flex-start;
-        flex-direction: column;
+      .header-button {
+        width: 100%;
       }
     }
   </style>
@@ -256,17 +442,45 @@
   <header class="panel-header">
     <div>
       <h1>OHT Yönetim Paneli</h1>
-      <p>Üyelik ve ekip başvuruları</p>
+      <p>Başvuru değerlendirme ve yönetim sistemi</p>
     </div>
 
-    <button type="button" class="logout-button" id="logout-button">
-      Güvenli Çıkış
-    </button>
+    <div class="header-right">
+
+      <div class="admin-information">
+        <strong id="admin-name">Yönetici</strong>
+        <span id="admin-role">Yetki kontrol ediliyor...</span>
+      </div>
+
+      <button
+        type="button"
+        class="header-button"
+        id="change-password-button">
+        Şifremi Değiştir
+      </button>
+
+      <button
+        type="button"
+        class="header-button"
+        id="audit-button"
+        hidden>
+        Yönetici Hareketleri
+      </button>
+
+      <button
+        type="button"
+        class="header-button logout-button"
+        id="logout-button">
+        Güvenli Çıkış
+      </button>
+
+    </div>
   </header>
 
   <main class="panel-main">
 
     <section class="summary-cards">
+
       <div class="summary-card">
         <span>Tüm Başvurular</span>
         <strong id="total-count">0</strong>
@@ -286,37 +500,146 @@
         <span>Onaylananlar</span>
         <strong id="approved-count">0</strong>
       </div>
+
+      <div class="summary-card">
+        <span>Reddedilenler</span>
+        <strong id="rejected-count">0</strong>
+      </div>
+
     </section>
 
-    <section class="filters">
-      <button class="filter-button active" data-status="tumu">
-        Tümü
-      </button>
+    <section class="filter-panel">
 
-      <button class="filter-button" data-status="beklemede">
-        Onaylanmamış
-      </button>
+      <div class="filter-group">
+        <p class="filter-title">Başvuru türü</p>
 
-      <button class="filter-button" data-status="inceleniyor">
-        İncelenenler
-      </button>
+        <div class="filters">
 
-      <button class="filter-button" data-status="onaylandi">
-        Onaylananlar
-      </button>
+          <button
+            type="button"
+            class="filter-button type-filter active"
+            data-type="tumu">
+            Tüm Başvurular
+          </button>
 
-      <button class="filter-button" data-status="reddedildi">
-        Reddedilenler
-      </button>
+          <button
+            type="button"
+            class="filter-button type-filter"
+            data-type="yonetim">
+            Yönetim Kurulu
+          </button>
+
+          <button
+            type="button"
+            class="filter-button type-filter"
+            data-type="yayin">
+            Yayım Ekibi
+          </button>
+
+          <button
+            type="button"
+            class="filter-button type-filter"
+            data-type="topluluk">
+            Topluluk Üyeliği
+          </button>
+
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <p class="filter-title">Başvuru durumu</p>
+
+        <div class="filters">
+
+          <button
+            type="button"
+            class="filter-button status-filter active"
+            data-status="tumu">
+            Tüm Durumlar
+          </button>
+
+          <button
+            type="button"
+            class="filter-button status-filter"
+            data-status="beklemede">
+            Bekleyenler
+          </button>
+
+          <button
+            type="button"
+            class="filter-button status-filter"
+            data-status="inceleniyor">
+            İncelenenler
+          </button>
+
+          <button
+            type="button"
+            class="filter-button status-filter"
+            data-status="onaylandi">
+            Onaylananlar
+          </button>
+
+          <button
+            type="button"
+            class="filter-button status-filter"
+            data-status="reddedildi">
+            Reddedilenler
+          </button>
+
+        </div>
+      </div>
+
     </section>
 
-    <section class="application-list" id="application-list">
-      <p class="empty-message">Başvurular yükleniyor...</p>
+    <h2 class="results-title" id="results-title">
+      Tüm Başvurular
+    </h2>
+
+    <section
+      class="application-list"
+      id="application-list">
+
+      <p class="empty-message">
+        Başvurular yükleniyor...
+      </p>
+
+    </section>
+
+    <section
+      class="audit-section"
+      id="audit-section">
+
+      <div class="audit-header">
+        <div>
+          <h2>Yönetici Hareketleri</h2>
+
+          <p>
+            Bu alan yalnızca sistem sahibine gösterilir.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="audit-close-button"
+          id="audit-close-button">
+          Kapat
+        </button>
+      </div>
+
+      <div class="audit-list" id="audit-list">
+        <p class="empty-message">
+          Hareketler yükleniyor...
+        </p>
+      </div>
+
     </section>
 
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+  </script>
+
   <script src="supabase-config.js"></script>
   <script src="yonetim-paneli.js"></script>
 

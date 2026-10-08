@@ -1,14 +1,60 @@
-const applicationList = document.getElementById("application-list");
-const logoutButton = document.getElementById("logout-button");
-const filterButtons = document.querySelectorAll(".filter-button");
+const applicationList =
+  document.getElementById("application-list");
 
-const totalCount = document.getElementById("total-count");
-const pendingCount = document.getElementById("pending-count");
-const reviewCount = document.getElementById("review-count");
-const approvedCount = document.getElementById("approved-count");
+const logoutButton =
+  document.getElementById("logout-button");
+
+const changePasswordButton =
+  document.getElementById("change-password-button");
+
+const auditButton =
+  document.getElementById("audit-button");
+
+const auditSection =
+  document.getElementById("audit-section");
+
+const auditCloseButton =
+  document.getElementById("audit-close-button");
+
+const auditList =
+  document.getElementById("audit-list");
+
+const adminName =
+  document.getElementById("admin-name");
+
+const adminRole =
+  document.getElementById("admin-role");
+
+const resultsTitle =
+  document.getElementById("results-title");
+
+const typeFilterButtons =
+  document.querySelectorAll(".type-filter");
+
+const statusFilterButtons =
+  document.querySelectorAll(".status-filter");
+
+const totalCount =
+  document.getElementById("total-count");
+
+const pendingCount =
+  document.getElementById("pending-count");
+
+const reviewCount =
+  document.getElementById("review-count");
+
+const approvedCount =
+  document.getElementById("approved-count");
+
+const rejectedCount =
+  document.getElementById("rejected-count");
 
 let applications = [];
-let activeFilter = "tumu";
+let currentUser = null;
+let currentAdmin = null;
+
+let activeTypeFilter = "tumu";
+let activeStatusFilter = "tumu";
 
 function safeText(value) {
   const element = document.createElement("div");
@@ -16,33 +62,95 @@ function safeText(value) {
   return element.innerHTML;
 }
 
+function normalizeApplicationType(type) {
+  if (type === "yayim") {
+    return "yayin";
+  }
+
+  return type || "";
+}
+
+function normalizeStatus(status) {
+  return status || "beklemede";
+}
+
 function getApplicationType(type) {
+  const normalizedType =
+    normalizeApplicationType(type);
+
   const types = {
     topluluk: "Topluluk Üyeliği",
     yonetim: "Yönetim Kurulu",
-    yayin: "Yayın Ekibi"
+    yayin: "Yayım Ekibi"
   };
 
-  return types[type] || type || "Başvuru";
+  return types[normalizedType] || "Başvuru";
 }
 
 function getStatusText(status) {
+  const normalizedStatus =
+    normalizeStatus(status);
+
   const statuses = {
-    beklemede: "Onaylanmamış",
+    beklemede: "Beklemede",
     inceleniyor: "İnceleniyor",
     onaylandi: "Onaylandı",
     reddedildi: "Reddedildi"
   };
 
-  return statuses[status] || "Onaylanmamış";
+  return (
+    statuses[normalizedStatus] ||
+    "Beklemede"
+  );
+}
+
+function getRoleText(role) {
+  const roles = {
+    owner: "Sistem Sahibi",
+    reviewer: "Başvuru Değerlendiricisi"
+  };
+
+  return roles[role] || "Yönetici";
+}
+
+function formatDate(dateValue) {
+  if (!dateValue) {
+    return "-";
+  }
+
+  return new Date(dateValue).toLocaleString(
+    "tr-TR",
+    {
+      dateStyle: "medium",
+      timeStyle: "short"
+    }
+  );
 }
 
 function createAnswersHTML(answers) {
-  if (!answers || typeof answers !== "object") {
-    return "<p>Bu başvuru için ek cevap bulunmuyor.</p>";
+  if (
+    !answers ||
+    typeof answers !== "object" ||
+    Array.isArray(answers)
+  ) {
+    return `
+      <p>
+        Bu başvuru için ek cevap bulunmuyor.
+      </p>
+    `;
   }
 
-  return Object.entries(answers)
+  const answerEntries = Object.entries(answers);
+
+  if (answerEntries.length === 0) {
+    return `
+      <p>
+        Bu başvuru için ek cevap bulunmuyor.
+      </p>
+    `;
+  }
+
+  return answerEntries
     .map(([question, answer]) => {
       return `
         <div class="answer-item">
@@ -55,152 +163,285 @@ function createAnswersHTML(answers) {
 }
 
 function updateCounters() {
-  totalCount.textContent = applications.length;
+  totalCount.textContent =
+    applications.length;
 
-  pendingCount.textContent = applications.filter(
-    application => application.status === "beklemede"
-  ).length;
+  pendingCount.textContent =
+    applications.filter(application => {
+      return (
+        normalizeStatus(application.status) ===
+        "beklemede"
+      );
+    }).length;
 
-  reviewCount.textContent = applications.filter(
-    application => application.status === "inceleniyor"
-  ).length;
+  reviewCount.textContent =
+    applications.filter(application => {
+      return (
+        normalizeStatus(application.status) ===
+        "inceleniyor"
+      );
+    }).length;
 
-  approvedCount.textContent = applications.filter(
-    application => application.status === "onaylandi"
-  ).length;
+  approvedCount.textContent =
+    applications.filter(application => {
+      return (
+        normalizeStatus(application.status) ===
+        "onaylandi"
+      );
+    }).length;
+
+  rejectedCount.textContent =
+    applications.filter(application => {
+      return (
+        normalizeStatus(application.status) ===
+        "reddedildi"
+      );
+    }).length;
+}
+
+function getFilteredApplications() {
+  return applications.filter(application => {
+    const applicationType =
+      normalizeApplicationType(
+        application.application_type
+      );
+
+    const applicationStatus =
+      normalizeStatus(application.status);
+
+    const typeMatches =
+      activeTypeFilter === "tumu" ||
+      applicationType === activeTypeFilter;
+
+    const statusMatches =
+      activeStatusFilter === "tumu" ||
+      applicationStatus === activeStatusFilter;
+
+    return typeMatches && statusMatches;
+  });
+}
+
+function updateResultsTitle(resultCount) {
+  const typeText =
+    activeTypeFilter === "tumu"
+      ? "Tüm Başvurular"
+      : getApplicationType(activeTypeFilter);
+
+  const statusText =
+    activeStatusFilter === "tumu"
+      ? ""
+      : ` – ${getStatusText(activeStatusFilter)}`;
+
+  resultsTitle.textContent =
+    `${typeText}${statusText} (${resultCount})`;
 }
 
 function displayApplications() {
   const filteredApplications =
-    activeFilter === "tumu"
-      ? applications
-      : applications.filter(
-          application => application.status === activeFilter
-        );
+    getFilteredApplications();
+
+  updateResultsTitle(
+    filteredApplications.length
+  );
 
   if (filteredApplications.length === 0) {
     applicationList.innerHTML = `
       <p class="empty-message">
-        Bu bölümde gösterilecek başvuru bulunmuyor.
+        Bu filtrelere uygun bir başvuru bulunmuyor.
       </p>
     `;
+
     return;
   }
 
-  applicationList.innerHTML = filteredApplications
-    .map(application => {
-      const status = application.status || "beklemede";
+  applicationList.innerHTML =
+    filteredApplications
+      .map(application => {
+        const status =
+          normalizeStatus(application.status);
 
-      return `
-        <article class="application-card">
+        return `
+          <article class="application-card">
 
-          <div class="application-top">
-            <div>
-              <h2>${safeText(application.full_name)}</h2>
+            <div class="application-top">
 
-              <p class="application-type">
-                ${safeText(getApplicationType(application.application_type))}
-              </p>
+              <div>
+                <h2>
+                  ${safeText(application.full_name)}
+                </h2>
+
+                <p class="application-type">
+                  ${safeText(
+                    getApplicationType(
+                      application.application_type
+                    )
+                  )}
+                </p>
+              </div>
+
+              <span
+                class="status status-${safeText(status)}">
+                ${safeText(getStatusText(status))}
+              </span>
+
             </div>
 
-            <span class="status status-${safeText(status)}">
-              ${safeText(getStatusText(status))}
-            </span>
-          </div>
+            <div class="applicant-info">
 
-          <div class="applicant-info">
+              <div class="info-item">
+                <small>E-posta</small>
+                ${safeText(application.email)}
+              </div>
 
-            <div class="info-item">
-              <small>E-posta</small>
-              ${safeText(application.email)}
+              <div class="info-item">
+                <small>Telefon</small>
+                ${safeText(application.phone)}
+              </div>
+
+              <div class="info-item">
+                <small>Öğrenci numarası</small>
+                ${safeText(
+                  application.student_number
+                )}
+              </div>
+
+              <div class="info-item">
+                <small>Bölüm</small>
+                ${safeText(application.department)}
+              </div>
+
+              <div class="info-item">
+                <small>Sınıf</small>
+                ${safeText(application.class_level)}
+              </div>
+
+              <div class="info-item">
+                <small>Başvuru tarihi</small>
+                ${safeText(
+                  formatDate(application.created_at)
+                )}
+              </div>
+
             </div>
 
-            <div class="info-item">
-              <small>Telefon</small>
-              ${safeText(application.phone)}
+            <div class="answers">
+              <h3>Başvuru Cevapları</h3>
+
+              ${createAnswersHTML(
+                application.answers
+              )}
             </div>
 
-            <div class="info-item">
-              <small>Öğrenci numarası</small>
-              ${safeText(application.student_number)}
+            <div class="card-actions">
+
+              <button
+                type="button"
+                class="status-button pending-button"
+                data-id="${safeText(application.id)}"
+                data-new-status="beklemede">
+                Beklemeye Al
+              </button>
+
+              <button
+                type="button"
+                class="status-button review-button"
+                data-id="${safeText(application.id)}"
+                data-new-status="inceleniyor">
+                İnceleniyor
+              </button>
+
+              <button
+                type="button"
+                class="status-button approve-button"
+                data-id="${safeText(application.id)}"
+                data-new-status="onaylandi">
+                Onayla
+              </button>
+
+              <button
+                type="button"
+                class="status-button reject-button"
+                data-id="${safeText(application.id)}"
+                data-new-status="reddedildi">
+                Reddet
+              </button>
+
             </div>
 
-            <div class="info-item">
-              <small>Bölüm</small>
-              ${safeText(application.department)}
-            </div>
+          </article>
+        `;
+      })
+      .join("");
+}
 
-            <div class="info-item">
-              <small>Sınıf</small>
-              ${safeText(application.class_level)}
-            </div>
+async function createActivityLog(
+  action,
+  targetType = null,
+  targetId = null,
+  details = {}
+) {
+  if (!currentUser || !currentAdmin) {
+    return;
+  }
 
-            <div class="info-item">
-              <small>Başvuru tarihi</small>
-              ${
-                application.created_at
-                  ? new Date(application.created_at).toLocaleString("tr-TR")
-                  : "-"
-              }
-            </div>
+  const completeDetails = {
+    ...details,
+    administrator_name:
+      currentAdmin.display_name,
+    administrator_email:
+      currentAdmin.email,
+    administrator_role:
+      currentAdmin.role
+  };
 
-          </div>
+  const { error } = await supabaseClient
+    .from("admin_activity_logs")
+    .insert([
+      {
+        actor_id: currentUser.id,
+        action: action,
+        target_type: targetType,
+        target_id:
+          targetId === null
+            ? null
+            : String(targetId),
+        details: completeDetails
+      }
+    ]);
 
-          <div class="answers">
-            <h3>Başvuru Cevapları</h3>
-            ${createAnswersHTML(application.answers)}
-          </div>
-
-          <div class="card-actions">
-
-            <button
-              type="button"
-              class="status-button review-button"
-              data-id="${application.id}"
-              data-new-status="inceleniyor">
-              İnceleniyor
-            </button>
-
-            <button
-              type="button"
-              class="status-button approve-button"
-              data-id="${application.id}"
-              data-new-status="onaylandi">
-              Onayla
-            </button>
-
-            <button
-              type="button"
-              class="status-button reject-button"
-              data-id="${application.id}"
-              data-new-status="reddedildi">
-              Reddet
-            </button>
-
-          </div>
-
-        </article>
-      `;
-    })
-    .join("");
+  if (error) {
+    console.error(
+      "Hareket kaydı oluşturulamadı:",
+      error
+    );
+  }
 }
 
 async function loadApplications() {
   applicationList.innerHTML = `
-    <p class="empty-message">Başvurular yükleniyor...</p>
+    <p class="empty-message">
+      Başvurular yükleniyor...
+    </p>
   `;
 
   const { data, error } = await supabaseClient
     .from("applications")
     .select("*")
-    .order("created_at", { ascending: false });
+    .order(
+      "created_at",
+      { ascending: false }
+    );
 
   if (error) {
-    console.error("Başvurular alınamadı:", error);
+    console.error(
+      "Başvurular alınamadı:",
+      error
+    );
 
     applicationList.innerHTML = `
       <p class="empty-message">
-        Başvurular yüklenemedi: ${safeText(error.message)}
+        Başvurular yüklenemedi:
+        ${safeText(error.message)}
       </p>
     `;
 
@@ -213,70 +454,477 @@ async function loadApplications() {
   displayApplications();
 }
 
-async function updateApplicationStatus(applicationId, newStatus) {
-  const { error } = await supabaseClient
-    .from("applications")
-    .update({ status: newStatus })
-    .eq("id", applicationId);
+async function updateApplicationStatus(
+  applicationId,
+  newStatus,
+  clickedButton
+) {
+  const selectedApplication =
+    applications.find(application => {
+      return (
+        String(application.id) ===
+        String(applicationId)
+      );
+    });
 
-  if (error) {
-    console.error("Durum güncellenemedi:", error);
-    alert("Başvuru durumu güncellenemedi: " + error.message);
+  if (!selectedApplication) {
+    alert("Başvuru bulunamadı.");
     return;
   }
 
-  const selectedApplication = applications.find(
-    application => String(application.id) === String(applicationId)
-  );
+  const oldStatus =
+    normalizeStatus(
+      selectedApplication.status
+    );
 
-  if (selectedApplication) {
-    selectedApplication.status = newStatus;
+  if (oldStatus === newStatus) {
+    alert(
+      "Bu başvuru zaten seçtiğiniz durumda."
+    );
+
+    return;
   }
+
+  const actionButtons =
+    document.querySelectorAll(
+      `[data-id="${CSS.escape(
+        String(applicationId)
+      )}"]`
+    );
+
+  actionButtons.forEach(button => {
+    button.disabled = true;
+  });
+
+  if (clickedButton) {
+    clickedButton.textContent =
+      "Güncelleniyor...";
+  }
+
+  const { error } = await supabaseClient
+    .from("applications")
+    .update({
+      status: newStatus
+    })
+    .eq("id", applicationId);
+
+  if (error) {
+    console.error(
+      "Durum güncellenemedi:",
+      error
+    );
+
+    alert(
+      "Başvuru durumu güncellenemedi: " +
+      error.message
+    );
+
+    displayApplications();
+    return;
+  }
+
+  selectedApplication.status =
+    newStatus;
+
+  await createActivityLog(
+    "application_status_changed",
+    "application",
+    applicationId,
+    {
+      applicant_name:
+        selectedApplication.full_name,
+      application_type:
+        normalizeApplicationType(
+          selectedApplication.application_type
+        ),
+      old_status: oldStatus,
+      new_status: newStatus
+    }
+  );
 
   updateCounters();
   displayApplications();
 }
 
-applicationList.addEventListener("click", event => {
-  const button = event.target.closest("[data-new-status]");
+function getActionText(action) {
+  const actions = {
+    login_success: "Yönetim paneline giriş yaptı",
+    logout: "Yönetim panelinden çıkış yaptı",
+    application_status_changed:
+      "Başvuru durumunu değiştirdi",
+    password_changed:
+      "Yönetici şifresini değiştirdi"
+  };
 
-  if (!button) {
+  return actions[action] || action;
+}
+
+function createAuditDetails(details) {
+  if (
+    !details ||
+    typeof details !== "object"
+  ) {
+    return "";
+  }
+
+  const lines = [];
+
+  if (details.administrator_name) {
+    lines.push(
+      `Yönetici: ${details.administrator_name}`
+    );
+  } else if (details.display_name) {
+    lines.push(
+      `Yönetici: ${details.display_name}`
+    );
+  }
+
+  if (details.applicant_name) {
+    lines.push(
+      `Başvuru sahibi: ${details.applicant_name}`
+    );
+  }
+
+  if (details.application_type) {
+    lines.push(
+      `Başvuru türü: ${
+        getApplicationType(
+          details.application_type
+        )
+      }`
+    );
+  }
+
+  if (
+    details.old_status &&
+    details.new_status
+  ) {
+    lines.push(
+      `Değişiklik: ${
+        getStatusText(details.old_status)
+      } → ${
+        getStatusText(details.new_status)
+      }`
+    );
+  }
+
+  if (lines.length === 0) {
+    return "";
+  }
+
+  return lines
+    .map(line => safeText(line))
+    .join("<br>");
+}
+
+async function loadAuditLogs() {
+  if (
+    !currentAdmin ||
+    currentAdmin.role !== "owner"
+  ) {
     return;
   }
 
-  updateApplicationStatus(
-    button.dataset.id,
-    button.dataset.newStatus
-  );
-});
+  auditList.innerHTML = `
+    <p class="empty-message">
+      Yönetici hareketleri yükleniyor...
+    </p>
+  `;
 
-filterButtons.forEach(button => {
+  const { data, error } = await supabaseClient
+    .from("admin_activity_logs")
+    .select("*")
+    .order(
+      "created_at",
+      { ascending: false }
+    )
+    .limit(200);
+
+  if (error) {
+    console.error(
+      "Hareket kayıtları alınamadı:",
+      error
+    );
+
+    auditList.innerHTML = `
+      <p class="empty-message">
+        Hareket kayıtları yüklenemedi:
+        ${safeText(error.message)}
+      </p>
+    `;
+
+    return;
+  }
+
+  const logs = data || [];
+
+  if (logs.length === 0) {
+    auditList.innerHTML = `
+      <p class="empty-message">
+        Henüz yönetici hareketi bulunmuyor.
+      </p>
+    `;
+
+    return;
+  }
+
+  auditList.innerHTML = logs
+    .map(log => {
+      const detailsHTML =
+        createAuditDetails(log.details);
+
+      return `
+        <article class="audit-item">
+
+          <strong>
+            ${safeText(
+              getActionText(log.action)
+            )}
+          </strong>
+
+          ${
+            detailsHTML
+              ? `<p>${detailsHTML}</p>`
+              : ""
+          }
+
+          <time>
+            ${safeText(
+              formatDate(log.created_at)
+            )}
+          </time>
+
+        </article>
+      `;
+    })
+    .join("");
+}
+
+applicationList.addEventListener(
+  "click",
+  event => {
+    const button =
+      event.target.closest(
+        "[data-new-status]"
+      );
+
+    if (!button) {
+      return;
+    }
+
+    updateApplicationStatus(
+      button.dataset.id,
+      button.dataset.newStatus,
+      button
+    );
+  }
+);
+
+typeFilterButtons.forEach(button => {
   button.addEventListener("click", () => {
-    filterButtons.forEach(item => item.classList.remove("active"));
+    typeFilterButtons.forEach(item => {
+      item.classList.remove("active");
+    });
 
     button.classList.add("active");
-    activeFilter = button.dataset.status;
+
+    activeTypeFilter =
+      button.dataset.type;
 
     displayApplications();
   });
 });
 
-logoutButton.addEventListener("click", async () => {
-  await supabaseClient.auth.signOut();
-  window.location.href = "yonetici-girisi.html";
+statusFilterButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    statusFilterButtons.forEach(item => {
+      item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    activeStatusFilter =
+      button.dataset.status;
+
+    displayApplications();
+  });
 });
 
+changePasswordButton.addEventListener(
+  "click",
+  async () => {
+    const newPassword = prompt(
+      "Yeni şifrenizi girin. Şifre en az 8 karakter olmalıdır:"
+    );
+
+    if (newPassword === null) {
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      alert(
+        "Yeni şifre en az 8 karakter olmalıdır."
+      );
+
+      return;
+    }
+
+    const passwordConfirmation = prompt(
+      "Yeni şifrenizi tekrar girin:"
+    );
+
+    if (passwordConfirmation === null) {
+      return;
+    }
+
+    if (
+      newPassword !== passwordConfirmation
+    ) {
+      alert(
+        "Girdiğiniz şifreler birbiriyle aynı değil."
+      );
+
+      return;
+    }
+
+    changePasswordButton.disabled = true;
+    changePasswordButton.textContent =
+      "Şifre değiştiriliyor...";
+
+    const { error } =
+      await supabaseClient.auth.updateUser({
+        password: newPassword
+      });
+
+    if (error) {
+      console.error(
+        "Şifre değiştirilemedi:",
+        error
+      );
+
+      alert(
+        "Şifre değiştirilemedi: " +
+        error.message
+      );
+
+      changePasswordButton.disabled = false;
+      changePasswordButton.textContent =
+        "Şifremi Değiştir";
+
+      return;
+    }
+
+    await createActivityLog(
+      "password_changed",
+      "admin_user",
+      currentUser.id
+    );
+
+    alert(
+      "Şifreniz başarıyla değiştirildi."
+    );
+
+    changePasswordButton.disabled = false;
+    changePasswordButton.textContent =
+      "Şifremi Değiştir";
+  }
+);
+
+auditButton.addEventListener(
+  "click",
+  async () => {
+    auditSection.classList.add("visible");
+
+    await loadAuditLogs();
+
+    auditSection.scrollIntoView({
+      behavior: "smooth"
+    });
+  }
+);
+
+auditCloseButton.addEventListener(
+  "click",
+  () => {
+    auditSection.classList.remove("visible");
+  }
+);
+
+logoutButton.addEventListener(
+  "click",
+  async () => {
+    logoutButton.disabled = true;
+    logoutButton.textContent =
+      "Çıkış yapılıyor...";
+
+    await createActivityLog(
+      "logout",
+      "management_panel"
+    );
+
+    await supabaseClient.auth.signOut();
+
+    window.location.href =
+      "yonetici-girisi.html";
+  }
+);
+
 async function protectManagementPanel() {
-  const { data, error } = await supabaseClient.auth.getUser();
+  const { data, error } =
+    await supabaseClient.auth.getUser();
+
   const user = data?.user;
 
-  if (
-    error ||
-    !user ||
-    user.email?.toLowerCase() !== "erensema908@gmail.com"
-  ) {
-    window.location.href = "yonetici-girisi.html";
+  if (error || !user) {
+    window.location.href =
+      "yonetici-girisi.html";
+
     return;
+  }
+
+  const {
+    data: adminData,
+    error: adminError
+  } = await supabaseClient
+    .from("admin_users")
+    .select(
+      "user_id, email, display_name, role, active"
+    )
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (
+    adminError ||
+    !adminData ||
+    adminData.active !== true
+  ) {
+    console.error(
+      "Yönetici yetkisi bulunamadı:",
+      adminError
+    );
+
+    await supabaseClient.auth.signOut();
+
+    window.location.href =
+      "yonetici-girisi.html";
+
+    return;
+  }
+
+  currentUser = user;
+  currentAdmin = adminData;
+
+  adminName.textContent =
+    adminData.display_name;
+
+  adminRole.textContent =
+    getRoleText(adminData.role);
+
+  if (adminData.role === "owner") {
+    auditButton.hidden = false;
+  } else {
+    auditButton.hidden = true;
+    auditSection.classList.remove("visible");
   }
 
   await loadApplications();
