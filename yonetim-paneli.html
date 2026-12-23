@@ -654,7 +654,22 @@
     .chat-contact-list {display:grid;gap:3px;padding:7px;max-height:550px;overflow:auto;}
     .chat-contact {display:flex;align-items:center;gap:10px;text-align:left;min-width:0;padding:10px;border:1px solid transparent;border-radius:10px;background:transparent;color:#e8f5fc;cursor:pointer;font:inherit;font-size:14px;}
     .chat-contact:hover,.chat-contact[aria-pressed="true"] {background:rgba(114,210,244,.12);border-color:rgba(114,210,244,.27);}
-    .chat-contact span:last-child {overflow-wrap:anywhere;min-width:0;}
+    .chat-contact-name {flex:1;overflow-wrap:anywhere;min-width:0;}
+    .chat-unread-badge {display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:23px;height:23px;padding:0 6px;border-radius:999px;background:#d83d55;color:#fff;font-size:12px;font-weight:800;line-height:1;box-sizing:border-box;}
+    .panel-menu-toggle {position:relative;}
+    .chat-toggle-badge {position:absolute;top:-7px;right:-7px;border:2px solid #0b2035;min-width:25px;height:25px;}
+    .chat-menu-badge {margin-left:auto;margin-right:7px;}
+    .chat-home-notice {margin:0 0 24px;padding:16px;border:1px solid rgba(114,210,244,.35);border-radius:16px;background:#102b41;box-shadow:0 8px 20px rgba(0,0,0,.12);}
+    .chat-notice-header {display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+    .chat-notice-header h3 {font-size:16px;color:#e4f6fc;line-height:1.4;}
+    .chat-notice-icon {flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:#ffd0d8;background:#632d42;}
+    .chat-notice-list {display:grid;gap:6px;}
+    .chat-notice-row {width:100%;display:flex;align-items:center;gap:10px;border:1px solid rgba(114,210,244,.17);border-radius:10px;background:#0b2235;color:#e4f6fc;padding:9px 10px;text-align:left;font:inherit;font-size:14px;cursor:pointer;}
+    .chat-notice-row:hover {border-color:#72d2f4;background:#16374b;}
+    .chat-notice-row:focus-visible {outline:2px solid #72d2f4;outline-offset:2px;}
+    .chat-notice-name {flex:1;min-width:0;overflow-wrap:anywhere;}
+    .chat-notice-count {color:#ffb8c4;font-size:12px;white-space:nowrap;}
+    @media(max-width:420px){.chat-home-notice{padding:12px}.chat-notice-row{gap:7px;padding:8px}.chat-notice-row .chat-avatar{width:32px;height:32px}.chat-notice-count{font-size:11px;}}
     .chat-avatar {flex:none;display:grid;place-items:center;height:39px;width:39px;border-radius:50%;color:#d6f4ff;background:#164563;font-size:12px;font-weight:700;}
     .chat-thread-header {display:flex;align-items:center;gap:11px;padding:15px;border-bottom:1px solid rgba(114,210,244,.16);}
     .chat-muted {color:#a8bece;font-size:12px;line-height:1.5;}
@@ -724,6 +739,7 @@
       <button type="button" class="panel-menu-toggle" id="panel-menu-toggle"
               aria-label="Yönetim menüsünü aç" aria-expanded="false" aria-controls="panel-menu">
         <span></span><span></span><span></span>
+        <b id="chat-toggle-unread" class="chat-unread-badge chat-toggle-badge" aria-hidden="true" hidden></b>
       </button>
       <div class="panel-brand-text">
         <h1>OHT Yönetim Paneli</h1>
@@ -751,7 +767,7 @@
         Geçmiş Başvurular<span aria-hidden="true">›</span>
       </button>
       <button type="button" class="panel-menu-item" id="panel-work-button" hidden>Çalışma Günlüğü<span aria-hidden="true">›</span></button>
-      <button type="button" class="panel-menu-item" id="panel-chat-button" hidden>Mesajlar<span aria-hidden="true">›</span></button>
+      <button type="button" class="panel-menu-item" id="panel-chat-button" hidden>Mesajlar<b id="chat-menu-unread" class="chat-unread-badge chat-menu-badge" aria-hidden="true" hidden></b><span aria-hidden="true">›</span></button>
       <button type="button" class="panel-menu-item" id="panel-chat-audit-button" hidden>Mesaj Denetimi<span aria-hidden="true">›</span></button>
       <button type="button" class="panel-menu-item" id="audit-button" hidden>
         Yönetici Hareketleri
@@ -785,6 +801,13 @@
           <span class="profile-permission" id="admin-role">Yetki kontrol ediliyor...</span>
         </div>
       </div>
+      <section class="chat-home-notice" id="chat-home-notice" aria-labelledby="chat-home-summary" hidden>
+        <div class="chat-notice-header">
+          <div class="chat-notice-icon" aria-hidden="true">🔔</div>
+          <h3 id="chat-home-summary" aria-live="polite"></h3>
+        </div>
+        <div id="chat-home-senders" class="chat-notice-list"></div>
+      </section>
       <section class="calendar-card" aria-labelledby="calendar-title">
         <div class="calendar-top">
           <h2 id="calendar-title">Takvim</h2>
@@ -1538,7 +1561,7 @@
   </script>
 
   <script src="supabase-config.js"></script>
-  <script src="yonetim-mesajlar.js?v=20261223-8"></script>
+  <script src="yonetim-mesajlar.js?v=20261223-11"></script>
   <script src="yonetim-calismalar.js?v=20261223-10"></script>
   <script src="yonetim-gorevler.js?v=20261223-10"></script>
   <script src="yonetim-paneli.js?v=20261223-10"></script>

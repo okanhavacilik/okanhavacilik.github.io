@@ -8,6 +8,60 @@
   const text=(tag,value,cls)=>{const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;return el;};
   let viewer=null, directory=[], peer=null, view="home", limit=100, pending=false, loading=false, generation=0, signature="", auditAllowed=false, scheduleMode=false, auditBusy=false, auditGeneration=0;
   const drafts=new Map();
+  let unreadBySender=new Map(), unreadGeneration=0, unreadSignature="";
+  const readingIds=new Set();
+  const unreadLabel=count=>count>99?"99+":String(count);
+  function paintUnreadBadge(id,total){
+    const badge=$(id);badge.hidden=!total;badge.textContent=total?unreadLabel(total):"";
+  }
+  function renderUnread(next){
+    const key=JSON.stringify([...next.values()].map(x=>[x.user_id,x.display_name,x.count]));
+    if(key===unreadSignature)return;
+    unreadSignature=key;unreadBySender=next;
+    const total=[...next.values()].reduce((sum,p)=>sum+p.count,0);
+    paintUnreadBadge("chat-menu-unread",total);
+    paintUnreadBadge("chat-toggle-unread",total);
+    $("panel-chat-button").setAttribute("aria-label",total?"Mesajlar, "+total+" okunmamış mesaj":"Mesajlar");
+    $("panel-menu-toggle").setAttribute("aria-label",total?"Yönetim menüsü, "+total+" okunmamış mesaj":"Yönetim menüsünü aç");
+    $("chat-home-notice").hidden=!total;
+    $("chat-home-summary").textContent=total?total+" okunmamış mesajınız var":"";
+    const noticeList=$("chat-home-senders");noticeList.replaceChildren();
+    for(const person of next.values()){
+      const b=document.createElement("button");b.type="button";b.className="chat-notice-row";
+      b.append(text("span",initials(person.display_name),"chat-avatar"),text("span",person.display_name,"chat-notice-name"),text("strong",person.count+" yeni mesaj","chat-notice-count"));
+      b.addEventListener("click",()=>{if(!viewer||pending)return;$("panel-chat-button").click();selectPeer({user_id:person.user_id,display_name:person.display_name});});
+      noticeList.append(b);
+    }
+    renderContacts();
+  }
+  async function refreshUnread(){
+    if(!viewer||document.hidden)return;
+    const token=++unreadGeneration;
+    try {
+      const {data,error}=await supabaseClient.rpc("oht_chat_unread_counts");
+      if(error)throw error;
+      if(token!==unreadGeneration)return;
+      const next=new Map();
+      for(const row of data||[]){
+        const count=Number(row.unread_count);
+        if(Number.isSafeInteger(count)&&count>0)next.set(row.sender_id,{user_id:row.sender_id,display_name:row.sender_name||"Ekip üyesi",count});
+      }
+      renderUnread(next);
+    } catch(error) { console.warn("Mesaj bildirimleri yenilenemedi:",error.message||error); }
+  }
+  async function markRenderedRead(rows,token,other){
+    if(document.hidden||view!=="chat"||token!==generation||peer?.user_id!==other||!$("panel-menu").hidden)return;
+    const ids=rows.filter(m=>m.recipient_id===viewer&&m.sender_id===other&&!m.read_at&&!readingIds.has(m.id)).map(m=>m.id);
+    if(!ids.length)return;
+    ids.forEach(id=>readingIds.add(id));
+    try{
+      for(let offset=0;offset<ids.length;offset+=100){
+        const {error}=await supabaseClient.rpc("oht_chat_mark_read",{p_message_ids:ids.slice(offset,offset+100)});
+        if(error)throw error;
+      }
+    }catch(error){console.warn("Okundu bilgisi kaydedilemedi:",error.message||error);}
+    finally{ids.forEach(id=>readingIds.delete(id));void refreshUnread();}
+  }
   const contactList=$("chat-contact-list"), body=$("chat-body"), send=$("chat-send"), schedule=$("chat-schedule"), scheduleInput=$("chat-deliver-at"), scheduleButton=$("chat-schedule-toggle"), messageList=$("chat-messages"), history=messageList.parentElement, feedback=$("chat-feedback");
   function showFeedback(value){feedback.textContent=value;}
   function setSchedule(on){scheduleMode=on;schedule.hidden=!on;scheduleButton.setAttribute("aria-expanded",String(on));scheduleButton.textContent=on?"Planlamayı kapat":"◷ Gönderimi planla";send.textContent=on?"Planla ve kaydet":"Gönder";scheduleInput.required=on;if(on){scheduleInput.min=istanbulInput(new Date(Date.now()+60000));if(!scheduleInput.value)scheduleInput.value=istanbulInput(new Date(Date.now()+3600000));scheduleInput.max=istanbulInput(new Date(Date.now()+365*86400000));}}
@@ -17,7 +71,9 @@
     const list=directory.filter(x=>x.user_id!==viewer&&x.display_name.toLocaleLowerCase("tr-TR").includes(term));
     contactList.replaceChildren();
     for(const person of list){const b=document.createElement("button");b.type="button";b.className="chat-contact";b.setAttribute("aria-pressed",String(peer?.user_id===person.user_id));b.disabled=pending;
-      b.append(text("span",initials(person.display_name),"chat-avatar"),text("span",person.display_name));
+      b.append(text("span",initials(person.display_name),"chat-avatar"),text("span",person.display_name,"chat-contact-name"));
+      const count=unreadBySender.get(person.user_id)?.count||0;
+      if(count){b.append(text("b",unreadLabel(count),"chat-unread-badge"));b.setAttribute("aria-label",person.display_name+", "+count+" okunmamış mesaj");}
       b.addEventListener("click",()=>selectPeer(person));contactList.append(b);}
     $("chat-contacts-empty").hidden=list.length>0;$("chat-contacts-empty").textContent=term?"Eşleşen ekip üyesi yok.":"Henüz başka yetkili ekip hesabı yok.";
   }
@@ -72,7 +128,7 @@
     try{
       const rows=[];let more=false;
       for(let offset=0;offset<limit;offset+=100){
-        const {data,error}=await supabaseClient.from("oht_chat_messages").select("id,sender_id,recipient_id,body,deliver_at,created_at")
+        const {data,error}=await supabaseClient.from("oht_chat_messages").select("id,sender_id,recipient_id,body,deliver_at,created_at,read_at")
           .or("and(sender_id.eq."+viewer+",recipient_id.eq."+other+"),and(sender_id.eq."+other+",recipient_id.eq."+viewer+")")
           .order("deliver_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99);
         if(error)throw error;if(token!==generation||view!=="chat")return;
@@ -80,6 +136,7 @@
       }
       if(token!==generation||view!=="chat")return;
       $("chat-older").hidden=!more;renderMessages(rows.reverse(),forceBottom,older);
+      void markRenderedRead(rows,token,other);
     }catch{if(token===generation)showFeedback("Sohbet yüklenemedi. Bağlantını kontrol et.");}
     finally{loading=false;}
   }
@@ -131,15 +188,19 @@
     if(view==="chatAudit"&&event.detail.view!=="chatAudit"){auditGeneration++;$("chat-audit-results").replaceChildren();$("chat-audit-feedback").textContent="";$("chat-audit-reason").value="";}
     view=event.detail.view;
     if(view==="chat"){void loadDirectory();void loadMessages(true);}
+    void refreshUnread();
     if(view==="chatAudit"&&auditAllowed)void loadDirectory();
   });
   window.ohtChatInit=async userId=>{
     if(viewer)return;viewer=userId;
     $("panel-chat-button").hidden=false;
     setSchedule(false);
+    void refreshUnread();
+    setInterval(()=>{if(!document.hidden)void refreshUnread();},8000);
+    window.addEventListener("focus",()=>{if(!document.hidden){void refreshUnread();if(view==="chat"&&!pending)void loadMessages();}});
     try{const {data,error}=await supabaseClient.rpc("oht_chat_can_audit");auditAllowed=!error&&data===true;$("panel-chat-audit-button").hidden=!auditAllowed;}catch{auditAllowed=false;}
     setInterval(()=>{if(view==="chat"&&!document.hidden&&!pending)void loadMessages();},8000);
     setInterval(()=>{if(view==="chat"&&!document.hidden&&!pending)void loadDirectory();},45000);
-    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&view==="chat"&&!pending){void loadDirectory();void loadMessages(true);}});
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden){void refreshUnread();if(view==="chat"&&!pending){void loadDirectory();void loadMessages(true);}}});
   };
 })();
