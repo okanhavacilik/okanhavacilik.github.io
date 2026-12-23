@@ -983,6 +983,7 @@ async function protectManagementPanel() {
 
   if (typeof window.ohtChatInit === "function") window.ohtChatInit(currentUser.id);
   if (typeof window.ohtWorkInit === "function") window.ohtWorkInit(currentUser.id,currentAdmin.display_name);
+  if (typeof window.ohtTaskInit === "function") window.ohtTaskInit(currentUser.id,currentAdmin.display_name);
   await Promise.all([loadApplications(), loadManagementCalendar(), loadManagementNotes()]);
 }
 
