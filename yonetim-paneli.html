@@ -613,6 +613,21 @@
     .calendar-month-list { margin-top:18px;padding-top:16px;border-top:1px solid rgba(114,210,244,.16); }
     .calendar-month-list summary { cursor:pointer;color:#c3e9f8;font-size:14px;font-weight:bold; }
     .calendar-month-list ul { display:grid;gap:8px;list-style:none;margin-top:12px; }
+    .calendar-note-toolbar { display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:16px 0 8px; }
+    .calendar-note-toolbar h3 { margin:0; }
+    .calendar-note-button { min-height:36px; padding:7px 11px; border:1px solid rgba(114,210,244,.38); border-radius:8px;background:rgba(114,210,244,.12);color:#e7f7ff;font:inherit;font-size:12px;cursor:pointer; }
+    .calendar-note-button.primary { background:#06617f;border-color:#258db0;font-weight:700; }
+    .calendar-note-button.danger { color:#ff9eaa; }
+    .calendar-note-button:disabled { opacity:.55;cursor:not-allowed; }
+    .calendar-note-form { display:grid;gap:12px; padding:14px; margin:12px 0; border-radius:12px;border:1px solid rgba(114,210,244,.26);background:#0b2034; }
+    .calendar-note-form[hidden],.calendar-note-button[hidden] { display:none !important; }
+    .calendar-note-form label { display:grid;gap:6px;color:#dceaf5;font-size:13px;font-weight:600;min-width:0; }
+    .calendar-note-form input,.calendar-note-form select,.calendar-note-form textarea { width:100%;min-width:0;box-sizing:border-box;font:inherit;font-weight:400;color:#eaf5fc;background:#081a2b;border:1px solid #34516a;border-radius:8px;padding:10px;color-scheme:dark; }
+    .calendar-note-form textarea { resize:vertical;min-height:80px;line-height:1.5; }
+    .calendar-note-form-fields { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px; }
+    .calendar-note-actions { display:flex;flex-wrap:wrap;gap:7px;margin-top:9px; }
+    .calendar-note-help { font-size:12px;color:#a9bfd2;line-height:1.5; }
+    .calendar-note-feedback { font-size:12px;line-height:1.5;color:#c3e9f8;margin-top:9px; }
     .calendar-source { font-size:11px;color:#a1b5c8;line-height:1.6;margin-top:17px; }
     .calendar-source a { color:#9bdff6; }
     .calendar-card button:focus-visible,.calendar-month-list summary:focus-visible { outline:2px solid #72d2f4;outline-offset:2px; }
@@ -714,14 +729,38 @@
           <span><i style="--ring:#66dc95"></i>Gerçekleşti</span>
           <span><i style="--ring:#60aaff"></i>Planlandı / ön plan</span>
           <span><i style="--ring:#f9d36e"></i>İptal / ertelendi</span>
+          <span><i style="--ring:#bb98ff"></i>Not</span>
           <span><i style="--ring:#f3f7fa"></i>Özel gün</span>
           <span><i class="muted-mark"></i>Sınav / resmî tatil</span>
         </div>
         <div class="calendar-details" aria-live="polite">
-          <h3 id="calendar-selected-title"></h3>
+          <div class="calendar-note-toolbar">
+            <h3 id="calendar-selected-title"></h3>
+            <button class="calendar-note-button primary" type="button" id="calendar-add-note" hidden disabled>+ Not ekle</button>
+          </div>
           <ul id="calendar-selected-list"></ul>
           <p id="calendar-selected-empty" class="calendar-empty" hidden>Bu gün için kayıtlı etkinlik veya özel tarih yok.</p>
         </div>
+        <p class="calendar-note-feedback" id="calendar-note-feedback" role="status"></p>
+        <form class="calendar-note-form" id="calendar-note-form" hidden>
+          <h3 id="calendar-note-form-title">Takvime not ekle</h3>
+          <label>Başlık<input id="calendar-note-title" maxlength="150" required placeholder="Örn. Afiş tasarımı tamamlanacak"></label>
+          <label>Not / detay<textarea id="calendar-note-body" maxlength="4000" rows="3" placeholder="Görev, hatırlatma veya etkinlik detayı"></textarea></label>
+          <div class="calendar-note-form-fields">
+            <label>Tarih<input id="calendar-note-date" type="date" required></label>
+            <label>Tür<select id="calendar-note-category"><option value="note">Not</option><option value="task">Görev</option><option value="event">Etkinlik</option><option value="meeting">Toplantı</option></select></label>
+            <label>Durum<select id="calendar-note-status"><option value="none">Durum yok</option><option value="planned">Planlandı</option><option value="completed">Tamamlandı</option><option value="cancelled">İptal edildi</option></select></label>
+          </div>
+          <label>Kimler görebilir?<select id="calendar-note-visibility">
+            <option value="personal">Kişisel — ben ve bağlı olduğum yönetici</option>
+            <option value="shared">Ortak — tüm yetkili ekip</option>
+          </select></label>
+          <p class="calendar-note-help" id="calendar-note-visibility-help">Kişisel notu yalnızca sen ve sistemde sana atanmış yönetici okuyabilir.</p>
+          <div class="calendar-note-actions">
+            <button class="calendar-note-button primary" type="submit" id="calendar-note-save">Kaydet</button>
+            <button class="calendar-note-button" type="button" id="calendar-note-cancel">Vazgeç</button>
+          </div>
+        </form>
         <details class="calendar-month-list" open>
           <summary>Bu ayın programı</summary>
           <ul id="calendar-month-list"></ul>
@@ -1071,9 +1110,11 @@
       // Management events are loaded from the authorized Supabase session.
       let clubEvents = [];
       let undatedEvents = [];
-      const colors = {soon:"#ff747f",completed:"#66dc95",planned:"#60aaff",cancelled:"#f9d36e",special:"#f3f7fa",holiday:"#8393a5",exam:"#8393a5"};
+      let managementNotes = [], noteViewerId = null, editingNoteId = null, noteBusy = false;
+      const colors = {note:"#bb98ff",soon:"#ff747f",completed:"#66dc95",planned:"#60aaff",cancelled:"#f9d36e",special:"#f3f7fa",holiday:"#8393a5",exam:"#8393a5"};
       function state(event, now) {
-        if (event.kind !== "club") return event.kind;
+        if (event.kind === "note" && event.status === "none") return "note";
+        if (event.kind !== "club" && event.kind !== "note") return event.kind;
         if (event.status === "completed" || event.status === "cancelled") return event.status;
         if (event.status === "postponed") return "cancelled";
         if (event.status === "tentative" || !event.start) return "planned";
@@ -1081,6 +1122,11 @@
         return remaining >= 0 && remaining <= 7 ? "soon" : "planned";
       }
       function label(event, now) {
+        if (event.kind === "note") {
+          const type = {note:"Not",task:"Görev",event:"Etkinlik",meeting:"Toplantı"}[event.category] || "Not";
+          const status = {none:"",planned:"Planlandı",completed:"Tamamlandı",cancelled:"İptal edildi"}[event.status] || "";
+          return [type, event.visibility === "shared" ? "Ortak" : "Kişisel", event.author_id === noteViewerId ? "Ben" : event.author_name, status].filter(Boolean).join(" · ");
+        }
         if (event.kind === "club") {
           if (event.status === "postponed") return "Ertelendi · İlk tarihinde yapılmadı";
           if (!event.start && event.status === "completed") return "Gerçekleşti · Tarih teyidi bekleniyor";
@@ -1093,7 +1139,7 @@
         return [
           ...recurringSpecial.map(([md,title])=>make(year+"-"+md,year+"-"+md,title,"special")),
           ...recurringHolidays.map(([md,title])=>make(year+"-"+md,year+"-"+md,title,"holiday")),
-          ...holidays,...exams,...clubEvents
+          ...holidays,...exams,...clubEvents,...managementNotes
         ];
       }
       let selected = today(), year=Number(selected.slice(0,4)), month=Number(selected.slice(5,7))-1;
@@ -1112,6 +1158,14 @@
           copy.append(title,sub);
           if (event.notes) {
             const note=document.createElement("p");note.className="calendar-event-note";note.textContent=event.notes;copy.append(note);
+          }
+          if (event.kind === "note" && event.author_id === noteViewerId) {
+            const actions=document.createElement("div");actions.className="calendar-note-actions";
+            const action=(name,handler,extra="")=>{const b=document.createElement("button");b.type="button";b.className="calendar-note-button "+extra;b.textContent=name;b.addEventListener("click",handler);actions.append(b);};
+            action("Düzenle",()=>openNote(event));
+            if(event.visibility==="personal") action("Paylaş",()=>openNote(event,"shared"));
+            action("Sil",()=>removeNote(event),"danger");
+            copy.append(actions);
           }
           li.append(copy);list.append(li);
         }
@@ -1138,8 +1192,8 @@
           button.setAttribute("aria-pressed",String(iso===selected));
           if(iso===now){button.classList.add("is-today");button.setAttribute("aria-current","date");}
           if(entries.some(e=>e.kind==="holiday"||e.kind==="exam"))button.classList.add("is-restricted");
-          const ringStates=[...new Set(entries.filter(e=>e.kind==="club"||e.kind==="special").map(e=>state(e,now)))];
-          const priority=["soon","cancelled","completed","planned","special"];
+          const ringStates=[...new Set(entries.filter(e=>e.kind==="club"||e.kind==="special"||e.kind==="note").map(e=>state(e,now)))];
+          const priority=["soon","cancelled","completed","planned","special","note"];
           ringStates.sort((a,b)=>priority.indexOf(a)-priority.indexOf(b));
           const number=document.createElement("span");number.className="calendar-number";number.textContent=String(day);
           if(ringStates.length){number.classList.add("has-ring");number.style.setProperty("--ring",colors[ringStates[0]]);}
@@ -1161,6 +1215,69 @@
       function goToday(){
         selected=today();year=Number(selected.slice(0,4));month=Number(selected.slice(5,7))-1;draw();
       }
+      const noteForm=byId("calendar-note-form"),noteFeedback=byId("calendar-note-feedback");
+      const noteFields={title:byId("calendar-note-title"),body:byId("calendar-note-body"),note_date:byId("calendar-note-date"),category:byId("calendar-note-category"),status:byId("calendar-note-status"),visibility:byId("calendar-note-visibility")};
+      function updateNoteVisibility(){
+        const shared=noteFields.visibility.value==="shared";
+        byId("calendar-note-visibility-help").textContent=shared?"Bu notu yetkili bütün ekip üyeleri okuyabilir.":"Kişisel notu yalnızca sen ve sistemde sana atanmış yönetici okuyabilir.";
+        byId("calendar-note-save").textContent=shared?"Ortak takvime paylaş":"Kişisel notu kaydet";
+      }
+      function openNote(event=null,visibility=null){
+        if(!noteViewerId||noteBusy)return;
+        if(!noteForm.hidden && !window.confirm("Açık not taslağını bırakmak istiyor musun?"))return;
+        editingNoteId=event?.id||null;
+        noteFields.title.value=event?.title||"";
+        noteFields.body.value=event?.notes||"";
+        noteFields.note_date.value=event?.start||selected;
+        noteFields.category.value=event?.category||"note";
+        noteFields.status.value=event?.status||"none";
+        noteFields.visibility.value=visibility||event?.visibility||"personal";
+        byId("calendar-note-form-title").textContent=editingNoteId?"Notu düzenle":"Takvime not ekle";
+        noteFeedback.textContent="";
+        noteForm.hidden=false;updateNoteVisibility();noteFields.title.focus();
+      }
+      function setNoteBusy(value){
+        noteBusy=value;
+        byId("calendar-note-save").disabled=value;
+        byId("calendar-note-cancel").disabled=value;
+        Object.values(noteFields).forEach(field=>field.disabled=value);
+        byId("calendar-add-note").disabled=value||!noteViewerId;
+      }
+      function closeNote(){noteForm.hidden=true;editingNoteId=null;noteForm.reset();}
+      byId("calendar-add-note").addEventListener("click",()=>openNote());
+      byId("calendar-note-cancel").addEventListener("click",()=>{if(!noteBusy)closeNote();});
+      noteFields.visibility.addEventListener("change",updateNoteVisibility);
+      noteForm.addEventListener("submit",async event=>{
+        event.preventDefault();
+        if(noteBusy||!noteViewerId)return;
+        const fields=Object.fromEntries(Object.entries(noteFields).map(([key,field])=>[key,field.value.trim()]));
+        if(!fields.title){noteFeedback.textContent="Bir başlık yazmalısın.";return;}
+        setNoteBusy(true);noteFeedback.textContent="Kaydediliyor…";
+        try{
+          const refreshed=await window.ohtCalendarNotes.save(fields,editingNoteId);
+          selected=fields.note_date;year=Number(selected.slice(0,4));month=Number(selected.slice(5,7))-1;draw();
+          closeNote();
+          noteFeedback.textContent=refreshed?(fields.visibility==="shared"?"Ortak takvimde paylaşıldı.":"Kişisel not kaydedildi."):"Not kaydedildi; listeyi yenilemek için sayfayı yeniden aç.";
+        }catch{noteFeedback.textContent="Not kaydedilemedi. Tekrar dene; taslağın korunuyor.";}
+        finally{setNoteBusy(false);}
+      });
+      async function removeNote(event){
+        if(noteBusy||event.author_id!==noteViewerId||!window.confirm("Bu notu kalıcı olarak silmek istiyor musun?"))return;
+        setNoteBusy(true);noteFeedback.textContent="Siliniyor…";
+        try{const refreshed=await window.ohtCalendarNotes.remove(event.id);if(editingNoteId===event.id)closeNote();noteFeedback.textContent=refreshed?"Not silindi.":"Not silindi; listeyi görmek için sayfayı yenile.";}
+        catch{noteFeedback.textContent="Not silinemedi. Tekrar dene.";}
+        finally{setNoteBusy(false);}
+      }
+      window.addEventListener("oht-notes-loaded",event=>{
+        if(event.detail?.error||!Array.isArray(event.detail?.rows)){
+          noteFeedback.textContent="Takvim notları yüklenemedi. Sayfayı yenileyerek tekrar dene.";
+          return;
+        }
+        noteViewerId=event.detail.viewerId;
+        managementNotes=event.detail.rows.map(row=>({id:row.id,start:row.note_date,end:row.note_date,title:row.title,notes:row.body,kind:"note",category:row.category,status:row.status,visibility:row.visibility,author_id:row.author_id,author_name:row.author_name}));
+        byId("calendar-add-note").hidden=false;byId("calendar-add-note").disabled=noteBusy;
+        draw();
+      });
       window.addEventListener("oht-calendar-loaded", event => {
         const sync = byId("calendar-sync");
         if (!event.detail || event.detail.error || !Array.isArray(event.detail.rows)) {
@@ -1192,7 +1309,7 @@
   </script>
 
   <script src="supabase-config.js"></script>
-  <script src="yonetim-paneli.js?v=20261223-6"></script>
+  <script src="yonetim-paneli.js?v=20261223-7"></script>
 
 </body>
 </html>
