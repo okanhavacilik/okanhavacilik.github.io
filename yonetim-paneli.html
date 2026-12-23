@@ -733,9 +733,7 @@
 .corp-shell{border:1px solid rgba(114,210,244,.22);border-radius:20px;padding:24px;background:rgba(8,26,46,.86);color:#eaf6ff}
 .corp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:20px}
 .corp-top p,.corp-muted{color:#aac1d4;font-size:13px;line-height:1.55;margin:6px 0 0}
-.corp-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 22px}
-.corp-tab,.corp-btn{font:inherit;font-size:14px;cursor:pointer;color:#d9ecf8;background:#122c43;border:1px solid #2a4d64;border-radius:10px;padding:11px 13px;text-align:left;min-height:42px;line-height:1.35}
-.corp-tab[aria-current=true]{background:#0d526b;border-color:#58c5ec;color:#fff;font-weight:700}
+.corp-btn{font:inherit;font-size:14px;cursor:pointer;color:#d9ecf8;background:#122c43;border:1px solid #2a4d64;border-radius:10px;padding:11px 13px;text-align:left;min-height:42px;line-height:1.35}
 .corp-btn{text-align:center;white-space:normal}.corp-btn.primary{background:#087d9f;border-color:#18a7cb;color:white;font-weight:700}.corp-btn:disabled{opacity:.5;cursor:default}.corp-btn.danger{color:#ffb3b7;border-color:#875b68}
 .corp-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 22px}
 .corp-toolbar input{flex:1;min-width:140px}.corp-toolbar select{max-width:200px}
@@ -751,7 +749,7 @@
 .corp-links{color:#81d7ff;overflow-wrap:anywhere}.corp-status{min-height:22px;font-size:13px;color:#9ce9d8;margin-top:8px}
 .corp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0 20px}.corp-stat{border:1px solid #35526a;background:#10283c;border-radius:13px;padding:15px;display:grid;gap:6px}.corp-stat strong{font-size:23px;color:#f1f8ff;overflow-wrap:anywhere}.corp-stat span{font-size:13px;color:#b4cadb}
 .corp-legacy{border-top:1px solid #2d4a60;margin:23px 0 8px;padding-top:16px}.corp-shell [hidden]{display:none!important}
-@media(max-width:680px){.corp-shell{padding:15px}.corp-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.corp-fields{grid-template-columns:1fr}.corp-stat{padding:10px}.corp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.corp-toolbar select{max-width:none}.corp-tab{font-size:13px;padding:11px 8px}.corp-form,.corp-detail{padding:12px}}
+@media(max-width:680px){.corp-shell{padding:15px}.corp-fields{grid-template-columns:1fr}.corp-stat{padding:10px}.corp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.corp-toolbar select{max-width:none}.corp-form,.corp-detail{padding:12px}}
 
   </style>
 </head>
@@ -791,7 +789,14 @@
         Geçmiş Başvurular<span aria-hidden="true">›</span>
       </button>
       <button type="button" class="panel-menu-item" id="panel-work-button" hidden>Çalışma Günlüğü<span aria-hidden="true">›</span></button>
-      <button type="button" class="panel-menu-item" id="panel-corporate-button" hidden>Kurumsal Yönetim<b id="corp-menu-count" class="chat-unread-badge chat-menu-badge" hidden></b><span aria-hidden="true">›</span></button>
+      <button type="button" class="panel-menu-item" id="corp-nav-event" hidden>Etkinlik Yönetimi<span aria-hidden="true">›</span></button>
+      <button type="button" class="panel-menu-item" id="corp-nav-contact" hidden>Kurumsal İlişkiler<span aria-hidden="true">›</span></button>
+      <button type="button" class="panel-menu-item" id="corp-nav-meeting" hidden>Toplantı ve Karar Defteri<span aria-hidden="true">›</span></button>
+      <button type="button" class="panel-menu-item" id="corp-nav-budget" hidden>Bütçe ve Finans<span aria-hidden="true">›</span></button>
+      <button type="button" class="panel-menu-item" id="corp-nav-content" hidden>İçerik ve Yayın Planı<span aria-hidden="true">›</span></button>
+      <button type="button" class="panel-menu-item" id="corp-nav-archive" hidden>Kurumsal Arşiv<span aria-hidden="true">›</span></button>
+      <button type="button" class="panel-menu-item" id="corp-nav-request" hidden>Talep ve Onay Merkezi<b id="corp-menu-count" class="chat-unread-badge chat-menu-badge" hidden></b><span aria-hidden="true">›</span></button>
+      <button type="button" class="panel-menu-item" id="corp-nav-report" hidden>Faaliyet Raporları<span aria-hidden="true">›</span></button>
       <button type="button" class="panel-menu-item" id="panel-chat-button" hidden>Mesajlar<b id="chat-menu-unread" class="chat-unread-badge chat-menu-badge" aria-hidden="true" hidden></b><span aria-hidden="true">›</span></button>
       <button type="button" class="panel-menu-item" id="panel-chat-audit-button" hidden>Mesaj Denetimi<span aria-hidden="true">›</span></button>
       <button type="button" class="panel-menu-item" id="audit-button" hidden>
@@ -901,9 +906,7 @@
     </section>
 
 <section class="corp-shell" id="panel-corporate" aria-labelledby="corp-title" hidden>
- <div class="corp-top"><div><h2 class="panel-view-title" id="corp-title" tabindex="-1">Kurumsal Yönetim</h2><p id="corp-role-note">Ortak kayıtlar ve departmanlar arası talepler</p></div><button class="corp-btn" id="corp-back" type="button">← Ana Panel</button></div>
- <nav id="corp-tabs" class="corp-tabs" aria-label="Kurumsal çalışma alanları"></nav>
- <div><h3 class="corp-module-title" id="corp-module-title"></h3><p class="corp-muted" id="corp-module-note"></p></div>
+ <div class="corp-top"><div><h2 class="panel-view-title" id="corp-title" tabindex="-1">Etkinlik Yönetimi</h2><p id="corp-module-note" class="corp-muted"></p></div><button class="corp-btn" id="corp-back" type="button">← Ana Panel</button></div>
  <div class="corp-toolbar" id="corp-toolbar"><button id="corp-new" class="corp-btn primary" type="button">+ Yeni kayıt</button><input id="corp-search" type="search" placeholder="Kayıtlarda ara" aria-label="Kayıtlarda ara"><select id="corp-filter" aria-label="Duruma göre filtrele"></select><button id="corp-refresh" class="corp-btn" type="button">Yenile</button></div>
  <p id="corp-status" class="corp-status" role="status" aria-live="polite"></p>
  <div id="corp-form" class="corp-form" hidden></div><div id="corp-detail" class="corp-detail" hidden></div>
@@ -1219,8 +1222,9 @@
       const chat = document.getElementById("panel-chat"), chatAudit = document.getElementById("panel-chat-audit");
       const chatButton = document.getElementById("panel-chat-button"), chatAuditButton = document.getElementById("panel-chat-audit-button");
       const work=document.getElementById("panel-work"),workButton=document.getElementById("panel-work-button");
-      const corporate=document.getElementById("panel-corporate"), corporateButton=document.getElementById("panel-corporate-button");
-      const navigation = { home: homeButton, archive: archiveButton, audit: auditButton, chat:chatButton, chatAudit:chatAuditButton, work:workButton, corporate:corporateButton };
+      const corporate=document.getElementById("panel-corporate");
+      const corporateButtons=Object.fromEntries(["event","contact","meeting","budget","content","archive","request","report"].map(k=>["corp-"+k,document.getElementById("corp-nav-"+k)]));
+      const navigation = { home: homeButton, archive: archiveButton, audit: auditButton, chat:chatButton, chatAudit:chatAuditButton, work:workButton, ...corporateButtons };
       const headings = {
         home: document.getElementById("panel-overview-title"),
         archive: document.getElementById("past-applications-title"),
@@ -1247,12 +1251,13 @@
       }
 
       function showView(view) {
-        if ((view === "corporate" && corporateButton.hidden) || (view === "archive" && archiveButton.hidden) || (view === "audit" && auditButton.hidden) || (view === "chat" && chatButton.hidden) || (view === "chatAudit" && chatAuditButton.hidden) || (view === "work" && workButton.hidden)) return;
+        if (!navigation[view] || navigation[view].hidden) return;
+        const isCorporate=Object.hasOwn(corporateButtons,view);
         work.hidden = view !== "work";
-        corporate.hidden = view !== "corporate";
+        corporate.hidden = !isCorporate;
         chat.hidden = view !== "chat";
         chatAudit.hidden = view !== "chatAudit";
-        window.dispatchEvent(new CustomEvent("oht-panel-view",{detail:{view}}));
+        window.dispatchEvent(new CustomEvent("oht-panel-view",{detail:{view:isCorporate?"corporate":view,module:isCorporate?view.slice(5):null}}));
         home.hidden = view !== "home";
         archive.hidden = view !== "archive";
         audit.classList.toggle("visible", view === "audit");
@@ -1265,7 +1270,7 @@
 
         closeMenu(false);
         window.scrollTo(0, 0);
-        headings[view].focus({ preventScroll: true });
+        (isCorporate?headings.corporate:headings[view]).focus({ preventScroll: true });
       }
 
       menuToggle.addEventListener("click", () => menu.hidden ? openMenu() : closeMenu());
@@ -1274,9 +1279,9 @@
       homeButton.addEventListener("click", () => showView("home"));
       archiveButton.addEventListener("click", () => showView("archive"));
       workButton.addEventListener("click", () => showView("work"));
-      corporateButton.addEventListener("click",()=>showView("corporate"));
+      for(const [view,button] of Object.entries(corporateButtons))button.addEventListener("click",()=>showView(view));
       document.getElementById("corp-back").addEventListener("click",()=>showView("home"));
-      document.getElementById("corp-home-open").addEventListener("click",()=>{showView("corporate");window.dispatchEvent(new CustomEvent("oht-corp-open-requests"));});
+      document.getElementById("corp-home-open").addEventListener("click",()=>showView("corp-request"));
       document.getElementById("work-back").addEventListener("click", () => showView("home"));
       chatButton.addEventListener("click", () => showView("chat"));
       chatAuditButton.addEventListener("click", () => showView("chatAudit"));
@@ -1580,7 +1585,7 @@
   <script src="yonetim-mesajlar.js?v=20261223-13"></script>
   <script src="yonetim-calismalar.js?v=20261223-10"></script>
   <script src="yonetim-gorevler.js?v=20261223-13"></script>
-  <script src="yonetim-kurumsal.js?v=20261223-13"></script>
+  <script src="yonetim-kurumsal.js?v=20261223-14"></script>
   <script src="yonetim-paneli.js?v=20261223-13"></script>
 
 </body>
