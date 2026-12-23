@@ -1017,6 +1017,7 @@ async function protectManagementPanel() {
   if (typeof window.ohtWorkInit === "function") window.ohtWorkInit(currentUser.id,currentAdmin.display_name);
   if (typeof window.ohtTaskInit === "function") window.ohtTaskInit(currentUser.id,currentAdmin.display_name);
   if (typeof window.ohtCorporateInit === "function") void window.ohtCorporateInit(currentUser.id);
+  if (canReviewApplications && typeof window.ohtAccountSupportInit === "function") void window.ohtAccountSupportInit();
   await Promise.all([loadApplications(), loadManagementCalendar(), loadManagementNotes()]);
 }
 

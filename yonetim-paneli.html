@@ -807,6 +807,7 @@
 
     <div class="panel-menu-account">
       <p>Hesap işlemleri</p>
+      <button type="button" class="panel-menu-item" id="account-support-button" hidden>Hesap Desteği<span aria-hidden="true">›</span></button>
       <button type="button" class="panel-menu-item" id="change-password-button">
         Şifremi Değiştir
       </button>
@@ -906,6 +907,11 @@
       </section>
     </section>
 
+<section class="corp-shell" id="account-support" aria-labelledby="account-support-title" hidden>
+<div class="corp-top"><div><h2 class="panel-view-title" id="account-support-title" tabindex="-1">Hesap Desteği</h2><p>Yönetim ekibinin hesap durumunu kontrol edin. Şifreler görüntülenmez; üyeler yeni şifrelerini kendi e-posta adreslerine gelen güvenli bağlantıyla belirler.</p></div><button class="corp-btn" id="account-support-back" type="button">← Ana Panel</button></div>
+<div class="corp-toolbar"><input id="account-support-search" type="search" placeholder="İsim veya e-posta ara" aria-label="Hesap ara"><button class="corp-btn" id="account-support-refresh" type="button">Yenile</button></div>
+<p role="status" aria-live="polite" id="account-support-feedback" class="corp-status"></p><div id="account-support-list" class="corp-list"></div>
+</section>
 <section class="corp-shell" id="panel-corporate" aria-labelledby="corp-title" hidden>
  <div class="corp-top"><div><h2 class="panel-view-title" id="corp-title" tabindex="-1">Etkinlik Yönetimi</h2><p id="corp-module-note" class="corp-muted"></p></div><button class="corp-btn" id="corp-back" type="button">← Ana Panel</button></div>
  <div class="corp-toolbar" id="corp-toolbar"><button id="corp-new" class="corp-btn primary" type="button">+ Yeni kayıt</button><input id="corp-search" type="search" placeholder="Kayıtlarda ara" aria-label="Kayıtlarda ara"><select id="corp-filter" aria-label="Duruma göre filtrele"></select><button id="corp-refresh" class="corp-btn" type="button">Yenile</button></div>
@@ -1223,16 +1229,17 @@
       const chat = document.getElementById("panel-chat"), chatAudit = document.getElementById("panel-chat-audit");
       const chatButton = document.getElementById("panel-chat-button"), chatAuditButton = document.getElementById("panel-chat-audit-button");
       const work=document.getElementById("panel-work"),workButton=document.getElementById("panel-work-button");
+      const support=document.getElementById("account-support"), supportButton=document.getElementById("account-support-button");
       const corporate=document.getElementById("panel-corporate");
       const corporateButtons=Object.fromEntries(["event","contact","meeting","budget","content","archive","request","report"].map(k=>["corp-"+k,document.getElementById("corp-nav-"+k)]));
-      const navigation = { home: homeButton, archive: archiveButton, audit: auditButton, chat:chatButton, chatAudit:chatAuditButton, work:workButton, ...corporateButtons };
+      const navigation = { home: homeButton, archive: archiveButton, audit: auditButton, chat:chatButton, chatAudit:chatAuditButton, work:workButton, support:supportButton, ...corporateButtons };
       const headings = {
         home: document.getElementById("panel-overview-title"),
         archive: document.getElementById("past-applications-title"),
         audit: document.getElementById("audit-view-title"),
         chat: document.getElementById("chat-view-title"),
         chatAudit: document.getElementById("chat-audit-title"),
-        work: document.getElementById("work-view-title"), corporate:document.getElementById("corp-title")
+        work: document.getElementById("work-view-title"), corporate:document.getElementById("corp-title"), support:document.getElementById("account-support-title")
       };
 
       function closeMenu(restoreFocus = true) {
@@ -1256,6 +1263,7 @@
         const isCorporate=Object.hasOwn(corporateButtons,view);
         work.hidden = view !== "work";
         corporate.hidden = !isCorporate;
+        support.hidden = view !== "support";
         chat.hidden = view !== "chat";
         chatAudit.hidden = view !== "chatAudit";
         window.dispatchEvent(new CustomEvent("oht-panel-view",{detail:{view:isCorporate?"corporate":view,module:isCorporate?view.slice(5):null}}));
@@ -1281,6 +1289,8 @@
       archiveButton.addEventListener("click", () => showView("archive"));
       workButton.addEventListener("click", () => showView("work"));
       for(const [view,button] of Object.entries(corporateButtons))button.addEventListener("click",()=>showView(view));
+      supportButton.addEventListener("click",()=>showView("support"));
+      document.getElementById("account-support-back").addEventListener("click",()=>showView("home"));
       document.getElementById("corp-back").addEventListener("click",()=>showView("home"));
       document.getElementById("corp-home-open").addEventListener("click",()=>showView("corp-request"));
       document.getElementById("work-back").addEventListener("click", () => showView("home"));
@@ -1587,7 +1597,8 @@
   <script src="yonetim-calismalar.js?v=20261223-10"></script>
   <script src="yonetim-gorevler.js?v=20261223-13"></script>
   <script src="yonetim-kurumsal.js?v=20261223-14"></script>
-  <script src="yonetim-paneli.js?v=20261224-01"></script>
+  <script src="yonetim-hesap-destegi.js?v=20261224-02"></script>
+  <script src="yonetim-paneli.js?v=20261224-02"></script>
 
 </body>
 </html>
