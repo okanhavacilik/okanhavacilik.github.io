@@ -145,9 +145,31 @@
   Giriş bilgileriniz güvenli bağlantı üzerinden doğrulanır.
 </p>
 
+<script>
+(() => {
+  const field = document.getElementById("adminPassword");
+  const button = document.getElementById("passwordToggle");
+  if (!field || !button || button.dataset.toggleBound === "true") return;
+
+  button.dataset.toggleBound = "true";
+
+  button.addEventListener("click", () => {
+    const reveal = field.type === "password";
+    field.type = reveal ? "text" : "password";
+    button.setAttribute("aria-label", reveal ? "Şifreyi gizle" : "Şifreyi göster");
+
+    const icon = button.querySelector("i");
+    if (icon) {
+      icon.classList.toggle("fa-eye", !reveal);
+      icon.classList.toggle("fa-eye-slash", reveal);
+    }
+  });
+})();
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="yonetici-girisi.js?v=20261223-2"></script>
+<script src="yonetici-girisi.js?v=20261223-3"></script>
 
 </body>
 </html>
