@@ -537,31 +537,11 @@
     .panel-view-title { font-size: clamp(23px, 4vw, 32px); font-weight: 750; outline: none; }
     .panel-overview { max-width: 780px; }
     .panel-overview .panel-view-title { margin-bottom: 22px; }
-    .archive-shortcut {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      width: 100%;
-      padding: 22px;
-      text-align: left;
-      color: #f3f7fa;
-      background: rgba(12, 49, 93, .50);
-      border: 1px solid rgba(114, 210, 244, .27);
-      border-radius: 16px;
-      cursor: pointer;
-    }
-    .archive-shortcut:hover { background: rgba(12, 49, 93, .80); border-color: #72d2f4; }
-    .archive-shortcut-icon { display: grid; place-items: center; flex: 0 0 56px; height: 56px; border-radius: 12px; color: #72d2f4; background: rgba(114, 210, 244, .12); }
-    .archive-shortcut-text { display: grid; gap: 6px; min-width: 0; flex: 1; }
-    .archive-shortcut-text strong { font-size: 19px; }
-    .archive-shortcut-text > span { color: #adc9d9; font-size: 13px; line-height: 1.5; }
-    .archive-shortcut-arrow { font-size: 32px; color: #72d2f4; }
     .panel-view-header { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 24px; }
     .panel-view-header p { color: #adc9d9; font-size: 14px; margin-top: 7px; line-height: 1.5; }
     .archive-back-button { flex-shrink: 0; padding: 9px 14px; border-radius: 9px; border: 1px solid rgba(114, 210, 244, .30); color: #b8e9fa; background: transparent; cursor: pointer; }
     .audit-section { margin-top: 0; }
     .panel-menu-toggle:focus-visible, .panel-menu-close:focus-visible, .panel-menu-item:focus-visible,
-    .archive-shortcut:focus-visible, .archive-back-button:focus-visible { outline: 2px solid #72d2f4; outline-offset: 3px; }
 
     @media (max-width: 750px) {
       .panel-header { padding: 14px 4%; gap: 10px; }
@@ -578,16 +558,73 @@
       .summary-card strong { font-size: 24px; }
       .summary-card span { font-size: 12px; }
       .summary-card:first-child { grid-column: 1 / -1; }
-      .archive-shortcut { padding: 17px; gap: 12px; }
-      .archive-shortcut-icon { flex-basis: 46px; height: 46px; }
-      .archive-shortcut-text strong { font-size: 17px; }
-      .archive-shortcut-text > span { font-size: 12px; }
     }
     @media (max-width: 350px) {
       .panel-brand { gap: 8px; }
       .panel-brand-text h1 { font-size: 14px; }
       .admin-information { max-width: 90px; }
     }
+
+    /* Personalized home and calendar */
+    .panel-overview { max-width: 960px; margin: 0 auto; }
+    .panel-overview .panel-view-title { margin-bottom: 18px; }
+    .profile-card { display: flex; align-items: center; gap: 20px; padding: 24px; margin-bottom: 24px; border: 1px solid rgba(114,210,244,.24); border-radius: 20px; background: linear-gradient(120deg,rgba(12,49,93,.76),rgba(7,24,45,.88)); }
+    .profile-avatar { width: 84px; height: 84px; flex: 0 0 84px; border: 2px solid rgba(114,210,244,.55); border-radius: 50%; display:grid; place-items:center; overflow:hidden; background:#123853; color:#9eeaff; font-size:28px; font-weight:700; }
+    .profile-avatar img { width:100%;height:100%;object-fit:cover; }
+    .profile-info { min-width:0; display:grid;gap:7px; }
+    .profile-info strong { font-size:clamp(20px,4vw,27px); overflow-wrap:anywhere; }
+    .profile-position { color:#8fdef8; font-size:15px; line-height:1.4; overflow-wrap:anywhere; }
+    .profile-permission { font-size:12px; color:#a4b9ca; }
+    .calendar-card { border:1px solid rgba(114,210,244,.24); border-radius:20px; padding:24px; background:rgba(8,26,46,.86); }
+    .calendar-top { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px; }
+    .calendar-top h2 { font-size:24px; }
+    .calendar-today,.calendar-arrow { color:#e7f7ff; border:1px solid rgba(114,210,244,.30); border-radius:10px; background:rgba(114,210,244,.07); cursor:pointer; min-height:42px; }
+    .calendar-today { padding:0 13px; font-size:13px; }
+    .calendar-month-nav { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; gap:10px; align-items:center; margin-bottom:16px; }
+    .calendar-month-nav h3 { font-size:clamp(17px,3vw,23px); text-align:center; text-transform:capitalize; }
+    .calendar-arrow { font-size:28px; line-height:1; }
+    .calendar-arrow:hover,.calendar-today:hover { background:rgba(114,210,244,.18); }
+    .calendar-weekdays,.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }
+    .calendar-weekdays { margin-bottom:7px; }
+    .calendar-weekdays span { text-align:center; color:#a6bdce; font-size:12px; font-weight:bold; padding:6px 0; }
+    .calendar-day { min-width:0; min-height:52px; display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px; padding:3px 0; border:1px solid transparent; border-radius:9px; background:transparent; color:#ecf5fb; cursor:pointer; }
+    .calendar-day:hover,.calendar-day[aria-pressed="true"] { border-color:#72d2f4; background:rgba(114,210,244,.12); }
+    .calendar-day.is-today .calendar-number { font-weight:800; text-decoration:underline; text-underline-offset:4px; }
+    .calendar-day.is-restricted { background:rgba(149,165,183,.10); color:#a3b1c0; }
+    .calendar-day.is-restricted[aria-pressed="true"] { border-color:#72d2f4; background:rgba(114,210,244,.14); }
+    .calendar-number { width:35px;height:35px;display:grid;place-items:center; border:2px solid transparent;border-radius:50%;font-size:15px;line-height:1; }
+    .calendar-number.has-ring { border-color:var(--ring); }
+    .calendar-marks { height:5px;display:flex;gap:3px;justify-content:center;align-items:center; }
+    .calendar-marks i { width:5px;height:5px;border-radius:50%;background:var(--mark); }
+    .calendar-legend { display:flex;flex-wrap:wrap;gap:10px 16px; padding:16px 0; border-bottom:1px solid rgba(114,210,244,.16); }
+    .calendar-legend span { display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#bed0dd; }
+    .calendar-legend i { width:14px;height:14px;border:2px solid var(--ring);border-radius:50%; flex:none; }
+    .calendar-legend .muted-mark { border-radius:4px;border:1px solid #778798;background:rgba(149,165,183,.18); }
+    .calendar-details { margin-top:18px; }
+    .calendar-details h3 { font-size:16px;margin-bottom:10px; }
+    .calendar-details ul { display:grid;gap:8px;list-style:none; }
+    .calendar-entry { display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;align-items:start;padding:11px 12px;background:rgba(114,210,244,.05);border-radius:9px; }
+    .calendar-entry i { width:9px;height:9px;margin-top:5px;border-radius:50%;background:var(--mark); }
+    .calendar-entry strong { display:block;font-size:14px;line-height:1.45;overflow-wrap:anywhere; }
+    .calendar-entry small { display:block;font-size:12px;color:#9db4c5;margin-top:3px;line-height:1.5; }
+    .calendar-empty { color:#a0b7c9;font-size:13px;line-height:1.5;padding:8px 0; }
+    .calendar-month-list { margin-top:18px;padding-top:16px;border-top:1px solid rgba(114,210,244,.16); }
+    .calendar-month-list summary { cursor:pointer;color:#c3e9f8;font-size:14px;font-weight:bold; }
+    .calendar-month-list ul { display:grid;gap:8px;list-style:none;margin-top:12px; }
+    .calendar-source { font-size:11px;color:#a1b5c8;line-height:1.6;margin-top:17px; }
+    .calendar-source a { color:#9bdff6; }
+    .calendar-card button:focus-visible,.calendar-month-list summary:focus-visible { outline:2px solid #72d2f4;outline-offset:2px; }
+    @media(max-width:600px) {
+      .profile-card { padding:17px;gap:14px;margin-bottom:18px; }
+      .profile-avatar { width:68px;height:68px;flex-basis:68px;font-size:24px; }
+      .calendar-card { padding:14px; }
+      .calendar-top { margin-bottom:13px; }.calendar-top h2 { font-size:21px; }
+      .calendar-weekdays,.calendar-grid { gap:2px; }
+      .calendar-weekdays span { font-size:11px; }.calendar-day { min-height:45px; }
+      .calendar-number { width:30px;height:30px;font-size:13px; }
+      .calendar-legend { gap:8px 12px; }.calendar-legend span { font-size:11px; }
+    }
+    @media(max-width:350px) { .calendar-card {padding:10px;} .calendar-number {width:27px;height:27px;} }
   </style>
 </head>
 
@@ -605,12 +642,6 @@
       </div>
     </div>
 
-    <div class="header-right">
-      <div class="admin-information">
-        <strong id="admin-name">Yönetici</strong>
-        <span id="admin-role">Yetki kontrol ediliyor...</span>
-      </div>
-    </div>
   </header>
 
   <div class="panel-menu-backdrop" id="panel-menu-backdrop" hidden></div>
@@ -648,21 +679,54 @@
 
   <main class="panel-main">
 
+
     <section class="panel-overview" id="panel-overview" aria-labelledby="panel-overview-title">
       <h2 class="panel-view-title" id="panel-overview-title" tabindex="-1">Ana Panel</h2>
-      <button type="button" class="archive-shortcut" id="archive-shortcut">
-        <span class="archive-shortcut-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="5" rx="1"></rect>
-            <path d="M5 9v11h14V9M10 13h4"></path>
-          </svg>
-        </span>
-        <span class="archive-shortcut-text">
-          <strong>Geçmiş Başvurular</strong>
-          <span>Başvuru formları ve değerlendirme sonuçları</span>
-        </span>
-        <span class="archive-shortcut-arrow" aria-hidden="true">›</span>
-      </button>
+      <div class="profile-card">
+        <div class="profile-avatar" aria-hidden="true">
+          <span id="profile-initials">OHT</span>
+          <img id="profile-photo" alt="" hidden>
+        </div>
+        <div class="profile-info">
+          <strong id="admin-name">Yönetici</strong>
+          <p class="profile-position" id="profile-position">Yönetim Kurulu</p>
+          <span class="profile-permission" id="admin-role">Yetki kontrol ediliyor...</span>
+        </div>
+      </div>
+      <section class="calendar-card" aria-labelledby="calendar-title">
+        <div class="calendar-top">
+          <h2 id="calendar-title">Takvim</h2>
+          <button class="calendar-today" type="button" id="calendar-today">Bugün</button>
+        </div>
+        <div class="calendar-month-nav">
+          <button class="calendar-arrow" type="button" id="calendar-prev" aria-label="Önceki ay">‹</button>
+          <h3 id="calendar-month" aria-live="polite"></h3>
+          <button class="calendar-arrow" type="button" id="calendar-next" aria-label="Sonraki ay">›</button>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+        </div>
+        <div class="calendar-grid" id="calendar-grid" role="group" aria-label="Ayın günleri"></div>
+        <div class="calendar-legend" aria-label="Takvim renkleri">
+          <span><i style="--ring:#ff747f"></i>Yaklaşıyor</span>
+          <span><i style="--ring:#66dc95"></i>Gerçekleşti</span>
+          <span><i style="--ring:#60aaff"></i>Planlandı</span>
+          <span><i style="--ring:#f9d36e"></i>İptal edildi</span>
+          <span><i style="--ring:#f3f7fa"></i>Özel gün</span>
+          <span><i class="muted-mark"></i>Sınav / resmî tatil</span>
+        </div>
+        <div class="calendar-details" aria-live="polite">
+          <h3 id="calendar-selected-title"></h3>
+          <ul id="calendar-selected-list"></ul>
+          <p id="calendar-selected-empty" class="calendar-empty" hidden>Bu gün için kayıtlı etkinlik veya özel tarih yok.</p>
+        </div>
+        <details class="calendar-month-list">
+          <summary>Bu ayın programı</summary>
+          <ul id="calendar-month-list"></ul>
+          <p id="calendar-month-empty" class="calendar-empty" hidden>Bu ay için kayıtlı tarih yok.</p>
+        </details>
+        <p class="calendar-source">Sınavlar: <a href="https://www.okan.edu.tr/sayfa/9911/2026-2027-akademik-takvim/" target="_blank" rel="noopener noreferrer">Okan 2026–2027 akademik takvimi</a> ve <a href="https://www.okan.edu.tr/muhendislik/duyuru/13967/vize-donemindeki-dersler-hakkinda-duyuru/" target="_blank" rel="noopener noreferrer">Mühendislik vize duyurusu</a>. Genel vize tarihleri bölüm bazında açıklanır; doğrulanmamış tarihler işaretlenmez. Resmî tatiller: <a href="https://dhmi.gov.tr/AIPDocuments/LT_GEN_2_1_en.pdf" target="_blank" rel="noopener noreferrer">DHMİ</a> (2026–2028).</p>
+      </section>
     </section>
 
     <section class="archive-view" id="past-applications-section" aria-labelledby="past-applications-title" hidden>
@@ -890,7 +954,7 @@
       backdrop.addEventListener("click", () => closeMenu());
       homeButton.addEventListener("click", () => showView("home"));
       archiveButton.addEventListener("click", () => showView("archive"));
-      document.getElementById("archive-shortcut").addEventListener("click", () => showView("archive"));
+
       document.getElementById("archive-back-button").addEventListener("click", () => showView("home"));
       auditButton.addEventListener("click", () => showView("audit"));
       document.getElementById("audit-close-button").addEventListener("click", () => showView("home"));
@@ -915,6 +979,175 @@
           }
         }
       });
+    })();
+  </script>
+
+
+  <script>
+    (() => {
+      "use strict";
+      const byId = id => document.getElementById(id);
+      // Cosmetic profile labels; permissions still come exclusively from the existing admin authorization.
+      const profiles = {
+        "Sema Nur": { position: "Sosyal Medya Yöneticisi", photo: "" },
+        "Miray Arslan": { position: "Topluluk Başkanı", photo: "" }
+      };
+      const name = byId("admin-name");
+      const avatar = byId("profile-photo");
+      const initials = byId("profile-initials");
+      function renderProfile() {
+        const displayName = name.textContent.trim();
+        const profile = Object.prototype.hasOwnProperty.call(profiles, displayName) ? profiles[displayName] : null;
+        byId("profile-position").textContent = profile?.position || "Yönetim Kurulu Üyesi";
+        initials.textContent = displayName === "Yönetici" ? "OHT" : displayName.split(/\s+/).slice(0,2).map(part => part.charAt(0).toLocaleUpperCase("tr-TR")).join("");
+        avatar.hidden = true;
+        initials.hidden = false;
+        avatar.removeAttribute("src");
+        if (profile?.photo) {
+          avatar.onload = () => { avatar.hidden = false; initials.hidden = true; };
+          avatar.onerror = () => { avatar.hidden = true; initials.hidden = false; };
+          avatar.src = profile.photo;
+        }
+      }
+      new MutationObserver(renderProfile).observe(name,{childList:true,subtree:true,characterData:true});
+      renderProfile();
+
+      const dayMs = 86400000;
+      const pad = value => String(value).padStart(2,"0");
+      const key = (year,month,day) => year+"-"+pad(month+1)+"-"+pad(day);
+      const todayKey = () => new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).reduce((p,c)=>{p[c.type]=c.value;return p;},{}); 
+      const today = () => { const p=todayKey();return p.year+"-"+p.month+"-"+p.day; };
+      const dateValue = iso => Date.parse(iso+"T00:00:00Z");
+      const formatDate = (iso, options) => new Intl.DateTimeFormat("tr-TR",{timeZone:"UTC",...options}).format(new Date(dateValue(iso)));
+      const shortDate = iso => formatDate(iso,{day:"numeric",month:"long"});
+      const longDate = iso => formatDate(iso,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+      const make = (start,end,title,kind,status) => ({start,end,title,kind,status});
+      const recurringSpecial = [
+        ["03-08","Dünya Kadınlar Günü"],["04-23","Ulusal Egemenlik ve Çocuk Bayramı"],
+        ["04-26","Dünya Pilotlar Günü"],["05-19","Atatürk’ü Anma, Gençlik ve Spor Bayramı"],
+        ["05-31","Dünya Kabin Memurları Günü"],["08-30","Zafer Bayramı"],
+        ["10-20","Dünya Hava Trafik Kontrolörleri Günü"],["10-29","Cumhuriyet Bayramı"],
+        ["11-10","Atatürk’ü Anma Günü"],["12-07","Dünya Sivil Havacılık Günü"]
+      ];
+      const recurringHolidays = [
+        ["01-01","Yılbaşı"],["04-23","Ulusal Egemenlik ve Çocuk Bayramı"],["05-01","Emek ve Dayanışma Günü"],
+        ["05-19","Atatürk’ü Anma, Gençlik ve Spor Bayramı"],["07-15","Demokrasi ve Millî Birlik Günü"],
+        ["08-30","Zafer Bayramı"],["10-28","Cumhuriyet Bayramı arifesi (13.00 sonrası)"],["10-29","Cumhuriyet Bayramı"]
+      ];
+      const holidays = [
+        make("2026-03-19","2026-03-19","Ramazan Bayramı arifesi (13.00 sonrası)","holiday"),
+        make("2026-03-20","2026-03-22","Ramazan Bayramı","holiday"),
+        make("2026-05-26","2026-05-26","Kurban Bayramı arifesi (13.00 sonrası)","holiday"),
+        make("2026-05-27","2026-05-30","Kurban Bayramı","holiday"),
+        make("2027-03-08","2027-03-08","Ramazan Bayramı arifesi (13.00 sonrası)","holiday"),
+        make("2027-03-09","2027-03-11","Ramazan Bayramı","holiday"),
+        make("2027-05-15","2027-05-15","Kurban Bayramı arifesi (13.00 sonrası)","holiday"),
+        make("2027-05-16","2027-05-19","Kurban Bayramı","holiday"),
+        make("2028-02-26","2028-02-26","Ramazan Bayramı arifesi (13.00 sonrası)","holiday"),
+        make("2028-02-27","2028-02-29","Ramazan Bayramı","holiday"),
+        make("2028-05-04","2028-05-04","Kurban Bayramı arifesi (13.00 sonrası)","holiday"),
+        make("2028-05-05","2028-05-08","Kurban Bayramı","holiday")
+      ];
+      const exams = [
+        make("2026-11-09","2026-11-13","Güz vize dönemi · Diş Hekimliği","exam"),
+        make("2026-11-18","2026-11-27","Güz vize dönemi · Mühendislik","exam"),
+        make("2026-12-28","2027-01-09","Güz vize dönemi · Hukuk","exam"),
+        make("2026-12-30","2027-01-09","Güz final dönemi · Ön lisans / lisans (Tıp ve Diş Hekimliği hariç)","exam"),
+        make("2027-03-15","2027-03-26","Bahar vize dönemi · Diş Hekimliği (3–5. sınıf)","exam"),
+        make("2027-03-22","2027-04-02","Bahar vize dönemi · Diş Hekimliği (1–2. sınıf)","exam"),
+        make("2027-05-10","2027-05-28","Bahar final dönemi · Hukuk","exam"),
+        make("2027-05-24","2027-05-31","Bahar final dönemi · Ön lisans / lisans (Tıp ve Diş Hekimliği hariç)","exam"),
+        make("2027-05-24","2027-06-04","Bahar final dönemi · Diş Hekimliği","exam"),
+        make("2027-08-09","2027-08-13","Yaz okulu final sınavları","exam")
+      ];
+      // OHT event entries will be filled from the club's confirmed schedule.
+      // status: planned | completed | cancelled. Past planned events remain unconfirmed.
+      const clubEvents = [];
+      const colors = {soon:"#ff747f",completed:"#66dc95",planned:"#60aaff",cancelled:"#f9d36e",special:"#f3f7fa",holiday:"#8393a5",exam:"#8393a5"};
+      function state(event, now) {
+        if (event.kind !== "club") return event.kind;
+        if (event.status === "completed" || event.status === "cancelled") return event.status;
+        const remaining = (dateValue(event.start)-dateValue(now))/dayMs;
+        return remaining >= 0 && remaining <= 7 ? "soon" : "planned";
+      }
+      function label(event, now) {
+        if (event.kind === "club" && event.status !== "completed" && event.status !== "cancelled" && event.end < now) return "Gerçekleşme durumu teyit bekliyor";
+        return {soon:"Yaklaşıyor (7 gün veya daha az)",completed:"Gerçekleşti",planned:"Planlandı",cancelled:"İptal edildi",special:"Özel gün",holiday:"Resmî tatil",exam:"Sınav dönemi"}[state(event,now)];
+      }
+      function getEvents(year) {
+        return [
+          ...recurringSpecial.map(([md,title])=>make(year+"-"+md,year+"-"+md,title,"special")),
+          ...recurringHolidays.map(([md,title])=>make(year+"-"+md,year+"-"+md,title,"holiday")),
+          ...holidays,...exams,...clubEvents
+        ];
+      }
+      let selected = today(), year=Number(selected.slice(0,4)), month=Number(selected.slice(5,7))-1;
+      let lastToday = selected;
+      const grid = byId("calendar-grid");
+      function entriesFor(date, all) { return all.filter(event=>event.start<=date&&date<=event.end); }
+      function showEntries(id,emptyId,entries,now,withRange=false) {
+        const list=byId(id);list.replaceChildren();
+        byId(emptyId).hidden=entries.length!==0;
+        for (const event of entries) {
+          const li=document.createElement("li");li.className="calendar-entry";
+          const dot=document.createElement("i");dot.style.setProperty("--mark",colors[state(event,now)]);dot.setAttribute("aria-hidden","true");li.append(dot);
+          const copy=document.createElement("div"), title=document.createElement("strong"), sub=document.createElement("small");
+          title.textContent=event.title;
+          sub.textContent=(withRange ? shortDate(event.start)+(event.end!==event.start?" – "+shortDate(event.end):"")+" · " : "")+label(event,now);
+          copy.append(title,sub);li.append(copy);list.append(li);
+        }
+      }
+      function details(all, now) {
+        byId("calendar-selected-title").textContent=longDate(selected);
+        showEntries("calendar-selected-list","calendar-selected-empty",entriesFor(selected,all),now);
+      }
+      function selectDay(iso,all,now) {
+        selected=iso;
+        grid.querySelectorAll("button[data-date]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.date===selected)));
+        details(all, now);
+      }
+      function draw() {
+        const now=today(),all=getEvents(year);
+        byId("calendar-month").textContent=formatDate(key(year,month,1),{year:"numeric",month:"long"});
+        const first=new Date(Date.UTC(year,month,1)).getUTCDay(), offset=(first+6)%7;
+        const total=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+        grid.replaceChildren();
+        for(let i=0;i<offset;i++){const blank=document.createElement("span");blank.setAttribute("aria-hidden","true");grid.append(blank);}
+        for(let day=1;day<=total;day++){
+          const iso=key(year,month,day), entries=entriesFor(iso,all);
+          const button=document.createElement("button");button.type="button";button.className="calendar-day";button.dataset.date=iso;
+          button.setAttribute("aria-pressed",String(iso===selected));
+          if(iso===now){button.classList.add("is-today");button.setAttribute("aria-current","date");}
+          if(entries.some(e=>e.kind==="holiday"||e.kind==="exam"))button.classList.add("is-restricted");
+          const ringStates=[...new Set(entries.filter(e=>e.kind==="club"||e.kind==="special").map(e=>state(e,now)))];
+          const priority=["soon","cancelled","completed","planned","special"];
+          ringStates.sort((a,b)=>priority.indexOf(a)-priority.indexOf(b));
+          const number=document.createElement("span");number.className="calendar-number";number.textContent=String(day);
+          if(ringStates.length){number.classList.add("has-ring");number.style.setProperty("--ring",colors[ringStates[0]]);}
+          const marks=document.createElement("span");marks.className="calendar-marks";marks.setAttribute("aria-hidden","true");
+          for(const value of ringStates.slice(1)){const dot=document.createElement("i");dot.style.setProperty("--mark",colors[value]);marks.append(dot);}
+          button.append(number,marks);
+          button.setAttribute("aria-label",longDate(iso)+(entries.length?", "+entries.map(e=>e.title+" ("+label(e,now)+")").join(", "):""));
+          button.addEventListener("click",()=>selectDay(iso,all,now));grid.append(button);
+        }
+        details(all,now);
+        const firstKey=key(year,month,1),lastKey=key(year,month,total);
+        const monthly=all.filter(e=>e.start<=lastKey&&e.end>=firstKey).sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,"tr"));
+        showEntries("calendar-month-list","calendar-month-empty",monthly,now,true);
+      }
+      function move(delta){
+        const target=new Date(Date.UTC(year,month+delta,1));year=target.getUTCFullYear();month=target.getUTCMonth();
+        selected=key(year,month,1);draw();
+      }
+      function goToday(){
+        selected=today();year=Number(selected.slice(0,4));month=Number(selected.slice(5,7))-1;draw();
+      }
+      byId("calendar-prev").addEventListener("click",()=>move(-1));
+      byId("calendar-next").addEventListener("click",()=>move(1));
+      byId("calendar-today").addEventListener("click",goToday);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden&&today()!==lastToday){lastToday=today();draw();}});
+      setInterval(()=>{if(today()!==lastToday){lastToday=today();draw();}},60000);
+      draw();
     })();
   </script>
 
