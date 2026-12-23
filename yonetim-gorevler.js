@@ -105,5 +105,6 @@ form.addEventListener("submit",async e=>{
 async function moveStage(t){if(busy)return;busy=true;const stage=t.stage==="planned"?"required":"planned";try{const {error}=await supabaseClient.from("oht_work_tasks").update({stage}).eq("id",t.id).eq("status","open").select("id").single();if(error)throw error;await loadTasks();say("Görev "+stages[stage]+" bölümüne taşındı.");}catch{say("Görev taşınamadı.");}finally{busy=false;}}
 window.addEventListener("oht-work-followup",e=>{if(!viewer||busy)return;setTab("required");openForm(null,e.detail);});
 window.addEventListener("oht-panel-view",e=>{view=e.detail.view;if(view==="work"&&viewer){void loadAssignable();void loadTasks();}if(view==="home"&&viewer)void loadTasks();});
+window.addEventListener("oht-corp-task-created",()=>{if(viewer)void loadTasks();});
 window.ohtTaskInit=(id,name)=>{if(viewer)return;viewer=id;viewerName=name;void loadAssignable();void loadTasks();};
 })();

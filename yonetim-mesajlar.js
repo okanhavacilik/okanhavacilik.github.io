@@ -191,6 +191,7 @@
     void refreshUnread();
     if(view==="chatAudit"&&auditAllowed)void loadDirectory();
   });
+  window.ohtChatOpenPeer=async id=>{if(!viewer||id===viewer)return; $("panel-chat-button").click();await loadDirectory();const person=directory.find(x=>x.user_id===id);if(person)selectPeer(person);else showFeedback("Bu ekip üyesinin sohbet hesabı henüz etkin değil.");};
   window.ohtChatInit=async userId=>{
     if(viewer)return;viewer=userId;
     $("panel-chat-button").hidden=false;

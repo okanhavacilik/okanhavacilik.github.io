@@ -729,6 +729,30 @@
       .calendar-legend { gap:8px 12px; }.calendar-legend span { font-size:11px; }
     }
     @media(max-width:350px) { .calendar-card {padding:10px;} .calendar-number {width:27px;height:27px;} }
+
+.corp-shell{border:1px solid rgba(114,210,244,.22);border-radius:20px;padding:24px;background:rgba(8,26,46,.86);color:#eaf6ff}
+.corp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.corp-top p,.corp-muted{color:#aac1d4;font-size:13px;line-height:1.55;margin:6px 0 0}
+.corp-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 22px}
+.corp-tab,.corp-btn{font:inherit;font-size:14px;cursor:pointer;color:#d9ecf8;background:#122c43;border:1px solid #2a4d64;border-radius:10px;padding:11px 13px;text-align:left;min-height:42px;line-height:1.35}
+.corp-tab[aria-current=true]{background:#0d526b;border-color:#58c5ec;color:#fff;font-weight:700}
+.corp-btn{text-align:center;white-space:normal}.corp-btn.primary{background:#087d9f;border-color:#18a7cb;color:white;font-weight:700}.corp-btn:disabled{opacity:.5;cursor:default}.corp-btn.danger{color:#ffb3b7;border-color:#875b68}
+.corp-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 22px}
+.corp-toolbar input{flex:1;min-width:140px}.corp-toolbar select{max-width:200px}
+.corp-shell input,.corp-shell textarea,.corp-shell select{min-width:0;max-width:100%;width:100%;font:inherit;font-size:14px;color:#e9f5fc;background:#091c2e;border:1px solid #36526a;border-radius:9px;padding:12px;box-sizing:border-box}
+.corp-shell input[type=checkbox]{width:auto}.corp-shell select option{background:#102639;color:#fff}.corp-shell textarea{resize:vertical;min-height:96px}
+.corp-form,.corp-detail{border:1px solid #385d70;border-radius:15px;background:#0b2134;padding:18px;margin-bottom:20px}
+.corp-form h3,.corp-detail h3,.corp-module-title{font-size:19px;margin:0 0 8px;color:#f0f8ff}.corp-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:14px 0}
+.corp-field{display:grid;gap:6px;font-size:13px;color:#c8d9e7}.corp-field.full{grid-column:1/-1}.corp-field.check{display:flex;align-items:flex-start;gap:9px}
+.corp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.corp-list{display:grid;gap:10px}.corp-row{display:grid;gap:8px;padding:15px 16px;border:1px solid #2d4a60;border-radius:13px;background:#10283c;min-width:0}
+.corp-row-top{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.corp-row strong{overflow-wrap:anywhere;color:#eaf7ff;font-size:16px}.corp-pill{font-size:12px;white-space:normal;border-radius:99px;padding:5px 10px;background:#243e55;color:#bde7ff}.corp-pill.approved,.corp-pill.completed,.corp-pill.positive{background:#164638;color:#9df1c2}.corp-pill.rejected,.corp-pill.cancelled,.corp-pill.negative{background:#553039;color:#ffb5b5}.corp-pill.needs_info,.corp-pill.waiting{background:#4d4324;color:#ffe199}
+.corp-line{font-size:13px;color:#acd0e2;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.corp-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;color:#e0edf6;font-size:14px;margin:6px 0}
+.corp-thread{display:grid;gap:8px;margin-top:18px}.corp-comment{border-left:3px solid #4b9aba;padding:9px 12px;background:#122c42;border-radius:5px}.corp-comment small{color:#a8ccdc}
+.corp-links{color:#81d7ff;overflow-wrap:anywhere}.corp-status{min-height:22px;font-size:13px;color:#9ce9d8;margin-top:8px}
+.corp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0 20px}.corp-stat{border:1px solid #35526a;background:#10283c;border-radius:13px;padding:15px;display:grid;gap:6px}.corp-stat strong{font-size:23px;color:#f1f8ff;overflow-wrap:anywhere}.corp-stat span{font-size:13px;color:#b4cadb}
+.corp-legacy{border-top:1px solid #2d4a60;margin:23px 0 8px;padding-top:16px}.corp-shell [hidden]{display:none!important}
+@media(max-width:680px){.corp-shell{padding:15px}.corp-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.corp-fields{grid-template-columns:1fr}.corp-stat{padding:10px}.corp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.corp-toolbar select{max-width:none}.corp-tab{font-size:13px;padding:11px 8px}.corp-form,.corp-detail{padding:12px}}
+
   </style>
 </head>
 
@@ -767,6 +791,7 @@
         Geçmiş Başvurular<span aria-hidden="true">›</span>
       </button>
       <button type="button" class="panel-menu-item" id="panel-work-button" hidden>Çalışma Günlüğü<span aria-hidden="true">›</span></button>
+      <button type="button" class="panel-menu-item" id="panel-corporate-button" hidden>Kurumsal Yönetim<b id="corp-menu-count" class="chat-unread-badge chat-menu-badge" hidden></b><span aria-hidden="true">›</span></button>
       <button type="button" class="panel-menu-item" id="panel-chat-button" hidden>Mesajlar<b id="chat-menu-unread" class="chat-unread-badge chat-menu-badge" aria-hidden="true" hidden></b><span aria-hidden="true">›</span></button>
       <button type="button" class="panel-menu-item" id="panel-chat-audit-button" hidden>Mesaj Denetimi<span aria-hidden="true">›</span></button>
       <button type="button" class="panel-menu-item" id="audit-button" hidden>
@@ -808,6 +833,7 @@
         </div>
         <div id="chat-home-senders" class="chat-notice-list"></div>
       </section>
+      <section id="corp-home-notice" class="chat-home-notice" hidden><div class="chat-notice-header"><h3 id="corp-home-count" aria-live="polite"></h3><button id="corp-home-open" class="corp-btn" type="button">Talepleri gör</button></div></section>
       <section class="calendar-card" aria-labelledby="calendar-title">
         <div class="calendar-top">
           <h2 id="calendar-title">Takvim</h2>
@@ -874,6 +900,15 @@
       </section>
     </section>
 
+<section class="corp-shell" id="panel-corporate" aria-labelledby="corp-title" hidden>
+ <div class="corp-top"><div><h2 class="panel-view-title" id="corp-title" tabindex="-1">Kurumsal Yönetim</h2><p id="corp-role-note">Ortak kayıtlar ve departmanlar arası talepler</p></div><button class="corp-btn" id="corp-back" type="button">← Ana Panel</button></div>
+ <nav id="corp-tabs" class="corp-tabs" aria-label="Kurumsal çalışma alanları"></nav>
+ <div><h3 class="corp-module-title" id="corp-module-title"></h3><p class="corp-muted" id="corp-module-note"></p></div>
+ <div class="corp-toolbar" id="corp-toolbar"><button id="corp-new" class="corp-btn primary" type="button">+ Yeni kayıt</button><input id="corp-search" type="search" placeholder="Kayıtlarda ara" aria-label="Kayıtlarda ara"><select id="corp-filter" aria-label="Duruma göre filtrele"></select><button id="corp-refresh" class="corp-btn" type="button">Yenile</button></div>
+ <p id="corp-status" class="corp-status" role="status" aria-live="polite"></p>
+ <div id="corp-form" class="corp-form" hidden></div><div id="corp-detail" class="corp-detail" hidden></div>
+ <div id="corp-list" class="corp-list"></div>
+ </section>
     <section id="panel-work" class="work-view" aria-labelledby="work-view-title" hidden>
       <div class="panel-view-header"><div><h2 class="panel-view-title" id="work-view-title" tabindex="-1">Çalışma Günlüğü</h2><p>Ekip katkıları, tamamlanan işler ve aylık başarı</p></div><button type="button" class="archive-back-button" id="work-back">← Ana Panel</button></div>
       <nav class="work-stage-tabs" aria-label="Çalışma günlüğü bölümleri">
@@ -1184,14 +1219,15 @@
       const chat = document.getElementById("panel-chat"), chatAudit = document.getElementById("panel-chat-audit");
       const chatButton = document.getElementById("panel-chat-button"), chatAuditButton = document.getElementById("panel-chat-audit-button");
       const work=document.getElementById("panel-work"),workButton=document.getElementById("panel-work-button");
-      const navigation = { home: homeButton, archive: archiveButton, audit: auditButton, chat:chatButton, chatAudit:chatAuditButton, work:workButton };
+      const corporate=document.getElementById("panel-corporate"), corporateButton=document.getElementById("panel-corporate-button");
+      const navigation = { home: homeButton, archive: archiveButton, audit: auditButton, chat:chatButton, chatAudit:chatAuditButton, work:workButton, corporate:corporateButton };
       const headings = {
         home: document.getElementById("panel-overview-title"),
         archive: document.getElementById("past-applications-title"),
         audit: document.getElementById("audit-view-title"),
         chat: document.getElementById("chat-view-title"),
         chatAudit: document.getElementById("chat-audit-title"),
-        work: document.getElementById("work-view-title")
+        work: document.getElementById("work-view-title"), corporate:document.getElementById("corp-title")
       };
 
       function closeMenu(restoreFocus = true) {
@@ -1211,8 +1247,9 @@
       }
 
       function showView(view) {
-        if ((view === "archive" && archiveButton.hidden) || (view === "audit" && auditButton.hidden) || (view === "chat" && chatButton.hidden) || (view === "chatAudit" && chatAuditButton.hidden) || (view === "work" && workButton.hidden)) return;
+        if ((view === "corporate" && corporateButton.hidden) || (view === "archive" && archiveButton.hidden) || (view === "audit" && auditButton.hidden) || (view === "chat" && chatButton.hidden) || (view === "chatAudit" && chatAuditButton.hidden) || (view === "work" && workButton.hidden)) return;
         work.hidden = view !== "work";
+        corporate.hidden = view !== "corporate";
         chat.hidden = view !== "chat";
         chatAudit.hidden = view !== "chatAudit";
         window.dispatchEvent(new CustomEvent("oht-panel-view",{detail:{view}}));
@@ -1237,6 +1274,9 @@
       homeButton.addEventListener("click", () => showView("home"));
       archiveButton.addEventListener("click", () => showView("archive"));
       workButton.addEventListener("click", () => showView("work"));
+      corporateButton.addEventListener("click",()=>showView("corporate"));
+      document.getElementById("corp-back").addEventListener("click",()=>showView("home"));
+      document.getElementById("corp-home-open").addEventListener("click",()=>{showView("corporate");window.dispatchEvent(new CustomEvent("oht-corp-open-requests"));});
       document.getElementById("work-back").addEventListener("click", () => showView("home"));
       chatButton.addEventListener("click", () => showView("chat"));
       chatAuditButton.addEventListener("click", () => showView("chatAudit"));
@@ -1326,7 +1366,7 @@
       // Management events are loaded from the authorized Supabase session.
       let clubEvents = [];
       let undatedEvents = [];
-      let managementNotes = [], workTasks = [], noteViewerId = null, editingNoteId = null, noteBusy = false;
+      let managementNotes = [], workTasks = [], corporateEvents = [], noteViewerId = null, editingNoteId = null, noteBusy = false;
       const colors = {note:"#bb98ff",soon:"#ff747f",completed:"#66dc95",planned:"#60aaff",cancelled:"#f9d36e",special:"#f3f7fa",holiday:"#8393a5",exam:"#8393a5"};
       function state(event, now) {
         if (event.kind === "task") {
@@ -1361,7 +1401,7 @@
         return [
           ...recurringSpecial.map(([md,title])=>make(year+"-"+md,year+"-"+md,title,"special")),
           ...recurringHolidays.map(([md,title])=>make(year+"-"+md,year+"-"+md,title,"holiday")),
-          ...holidays,...exams,...clubEvents,...managementNotes,...workTasks
+          ...holidays,...exams,...clubEvents,...managementNotes,...workTasks,...corporateEvents
         ];
       }
       let selected = today(), year=Number(selected.slice(0,4)), month=Number(selected.slice(5,7))-1;
@@ -1505,6 +1545,7 @@
         byId("calendar-add-note").hidden=false;byId("calendar-add-note").disabled=noteBusy;
         draw();
       });
+      window.addEventListener("oht-corp-calendar-loaded",event=>{corporateEvents=event.detail.rows||[];draw();});
       window.addEventListener("oht-calendar-loaded", event => {
         const sync = byId("calendar-sync");
         if (!event.detail || event.detail.error || !Array.isArray(event.detail.rows)) {
@@ -1536,10 +1577,11 @@
   </script>
 
   <script src="supabase-config.js"></script>
-  <script src="yonetim-mesajlar.js?v=20261223-11"></script>
+  <script src="yonetim-mesajlar.js?v=20261223-13"></script>
   <script src="yonetim-calismalar.js?v=20261223-10"></script>
-  <script src="yonetim-gorevler.js?v=20261223-10"></script>
-  <script src="yonetim-paneli.js?v=20261223-12"></script>
+  <script src="yonetim-gorevler.js?v=20261223-13"></script>
+  <script src="yonetim-kurumsal.js?v=20261223-13"></script>
+  <script src="yonetim-paneli.js?v=20261223-13"></script>
 
 </body>
 </html>
