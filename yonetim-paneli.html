@@ -606,6 +606,8 @@
     .calendar-entry { display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;align-items:start;padding:11px 12px;background:rgba(114,210,244,.05);border-radius:9px; }
     .calendar-entry i { width:9px;height:9px;margin-top:5px;border-radius:50%;background:var(--mark); }
     .calendar-entry strong { display:block;font-size:14px;line-height:1.45;overflow-wrap:anywhere; }
+    .calendar-event-note { color:#c8d8e4; font-size:13px; line-height:1.55; margin-top:7px; overflow-wrap:anywhere; white-space:pre-line; }
+    .calendar-sync { color:#a0b7c9;font-size:12px;line-height:1.45;margin-top:12px; }
     .calendar-entry small { display:block;font-size:12px;color:#9db4c5;margin-top:3px;line-height:1.5; }
     .calendar-empty { color:#a0b7c9;font-size:13px;line-height:1.5;padding:8px 0; }
     .calendar-month-list { margin-top:18px;padding-top:16px;border-top:1px solid rgba(114,210,244,.16); }
@@ -710,8 +712,8 @@
         <div class="calendar-legend" aria-label="Takvim renkleri">
           <span><i style="--ring:#ff747f"></i>Yaklaşıyor</span>
           <span><i style="--ring:#66dc95"></i>Gerçekleşti</span>
-          <span><i style="--ring:#60aaff"></i>Planlandı</span>
-          <span><i style="--ring:#f9d36e"></i>İptal edildi</span>
+          <span><i style="--ring:#60aaff"></i>Planlandı / ön plan</span>
+          <span><i style="--ring:#f9d36e"></i>İptal / ertelendi</span>
           <span><i style="--ring:#f3f7fa"></i>Özel gün</span>
           <span><i class="muted-mark"></i>Sınav / resmî tatil</span>
         </div>
@@ -720,11 +722,17 @@
           <ul id="calendar-selected-list"></ul>
           <p id="calendar-selected-empty" class="calendar-empty" hidden>Bu gün için kayıtlı etkinlik veya özel tarih yok.</p>
         </div>
-        <details class="calendar-month-list">
+        <details class="calendar-month-list" open>
           <summary>Bu ayın programı</summary>
           <ul id="calendar-month-list"></ul>
           <p id="calendar-month-empty" class="calendar-empty" hidden>Bu ay için kayıtlı tarih yok.</p>
         </details>
+        <details class="calendar-month-list" id="calendar-undated" hidden>
+          <summary>Tarihi teyit bekleyen etkinlikler</summary>
+          <ul id="calendar-undated-list"></ul>
+          <p id="calendar-undated-empty" class="calendar-empty" hidden>Tarihsiz etkinlik yok.</p>
+        </details>
+        <p id="calendar-sync" class="calendar-sync" role="status">Yönetim etkinlikleri yükleniyor…</p>
         <p class="calendar-source">Sınavlar: <a href="https://www.okan.edu.tr/sayfa/9911/2026-2027-akademik-takvim/" target="_blank" rel="noopener noreferrer">Okan 2026–2027 akademik takvimi</a> ve <a href="https://www.okan.edu.tr/muhendislik/duyuru/13967/vize-donemindeki-dersler-hakkinda-duyuru/" target="_blank" rel="noopener noreferrer">Mühendislik vize duyurusu</a>. Genel vize tarihleri bölüm bazında açıklanır; doğrulanmamış tarihler işaretlenmez. Resmî tatiller: <a href="https://dhmi.gov.tr/AIPDocuments/LT_GEN_2_1_en.pdf" target="_blank" rel="noopener noreferrer">DHMİ</a> (2026–2028).</p>
       </section>
     </section>
@@ -1060,18 +1068,25 @@
         make("2027-05-24","2027-06-04","Bahar final dönemi · Diş Hekimliği","exam"),
         make("2027-08-09","2027-08-13","Yaz okulu final sınavları","exam")
       ];
-      // OHT event entries will be filled from the club's confirmed schedule.
-      // status: planned | completed | cancelled. Past planned events remain unconfirmed.
-      const clubEvents = [];
+      // Management events are loaded from the authorized Supabase session.
+      let clubEvents = [];
+      let undatedEvents = [];
       const colors = {soon:"#ff747f",completed:"#66dc95",planned:"#60aaff",cancelled:"#f9d36e",special:"#f3f7fa",holiday:"#8393a5",exam:"#8393a5"};
       function state(event, now) {
         if (event.kind !== "club") return event.kind;
         if (event.status === "completed" || event.status === "cancelled") return event.status;
+        if (event.status === "postponed") return "cancelled";
+        if (event.status === "tentative" || !event.start) return "planned";
         const remaining = (dateValue(event.start)-dateValue(now))/dayMs;
         return remaining >= 0 && remaining <= 7 ? "soon" : "planned";
       }
       function label(event, now) {
-        if (event.kind === "club" && event.status !== "completed" && event.status !== "cancelled" && event.end < now) return "Gerçekleşme durumu teyit bekliyor";
+        if (event.kind === "club") {
+          if (event.status === "postponed") return "Ertelendi · İlk tarihinde yapılmadı";
+          if (!event.start && event.status === "completed") return "Gerçekleşti · Tarih teyidi bekleniyor";
+          if (event.status === "tentative") return event.end && event.end < now ? "Ön plan · Sonuç teyidi bekleniyor" : "Ön plan · Kesinleşmedi";
+          if (event.status !== "completed" && event.status !== "cancelled" && event.end && event.end < now) return "Gerçekleşme durumu teyit bekliyor";
+        }
         return {soon:"Yaklaşıyor (7 gün veya daha az)",completed:"Gerçekleşti",planned:"Planlandı",cancelled:"İptal edildi",special:"Özel gün",holiday:"Resmî tatil",exam:"Sınav dönemi"}[state(event,now)];
       }
       function getEvents(year) {
@@ -1094,7 +1109,11 @@
           const copy=document.createElement("div"), title=document.createElement("strong"), sub=document.createElement("small");
           title.textContent=event.title;
           sub.textContent=(withRange ? shortDate(event.start)+(event.end!==event.start?" – "+shortDate(event.end):"")+" · " : "")+label(event,now);
-          copy.append(title,sub);li.append(copy);list.append(li);
+          copy.append(title,sub);
+          if (event.notes) {
+            const note=document.createElement("p");note.className="calendar-event-note";note.textContent=event.notes;copy.append(note);
+          }
+          li.append(copy);list.append(li);
         }
       }
       function details(all, now) {
@@ -1142,6 +1161,23 @@
       function goToday(){
         selected=today();year=Number(selected.slice(0,4));month=Number(selected.slice(5,7))-1;draw();
       }
+      window.addEventListener("oht-calendar-loaded", event => {
+        const sync = byId("calendar-sync");
+        if (!event.detail || event.detail.error || !Array.isArray(event.detail.rows)) {
+          sync.textContent="Yönetim etkinlikleri yüklenemedi. Akademik takvim ve özel günler görüntüleniyor; sayfayı yenileyerek tekrar deneyin.";
+          sync.hidden=false;
+          return;
+        }
+        const loaded = event.detail.rows.map(row => ({
+          start:row.start_date, end:row.end_date, title:row.title, kind:"club", status:row.status, notes:row.notes
+        }));
+        clubEvents=loaded.filter(entry=>entry.start && entry.end);
+        undatedEvents=loaded.filter(entry=>!entry.start);
+        draw();
+        byId("calendar-undated").hidden=undatedEvents.length===0;
+        showEntries("calendar-undated-list","calendar-undated-empty",undatedEvents,today());
+        sync.hidden=true;
+      });
       byId("calendar-prev").addEventListener("click",()=>move(-1));
       byId("calendar-next").addEventListener("click",()=>move(1));
       byId("calendar-today").addEventListener("click",goToday);
@@ -1156,7 +1192,7 @@
   </script>
 
   <script src="supabase-config.js"></script>
-  <script src="yonetim-paneli.js"></script>
+  <script src="yonetim-paneli.js?v=20261223-6"></script>
 
 </body>
 </html>
