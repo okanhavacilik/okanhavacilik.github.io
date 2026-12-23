@@ -22,6 +22,71 @@
 
     <!-- CSS DOSYASINI HTML'E BAĞLAR -->
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* Kadromuz — tüm portreler aynı dairesel kadrajda */
+        .team-roster {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            max-width: 1120px;
+            margin: 0 auto 38px;
+            list-style: none;
+            padding: 0;
+        }
+        .team-roster-card {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 12px 20px;
+            border: 1px solid #dae4eb;
+            border-radius: 16px;
+            background: var(--white, #fff);
+            box-shadow: 0 6px 16px rgba(13, 39, 63, .06);
+        }
+        .team-portrait {
+            position: relative;
+            width: min(100%, 156px);
+            aspect-ratio: 1;
+            overflow: hidden;
+            border-radius: 50%;
+            background: #dfe6ed;
+            outline: 3px solid rgba(45, 168, 214, .18);
+            margin-bottom: 16px;
+            flex: 0 0 auto;
+        }
+        .team-portrait img {
+            position: absolute;
+            width: 221.63265%;
+            max-width: none;
+            height: auto;
+            left: -60.81633%;
+            top: -91.83673%;
+            display: block;
+        }
+        .team-roster-card h3 {
+            font-size: clamp(15px, 1.7vw, 19px);
+            line-height: 1.3;
+            color: var(--navy, #08243e);
+            margin: 0 0 6px;
+        }
+        .team-roster-card p {
+            font-size: 14px;
+            line-height: 1.45;
+            color: var(--gray-text, #536270);
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+        @media (max-width: 870px) {
+            .team-roster { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        }
+        @media (max-width: 620px) {
+            .team-roster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+            .team-roster-card { padding: 17px 9px; }
+            .team-portrait { width: min(100%, 132px); margin-bottom: 12px; }
+            .team-roster-card p { font-size: 12.5px; }
+        }
+    </style>
 </head>
 
 
@@ -534,6 +599,93 @@
                 içerik üretimi ve sektör ilişkilerini birlikte
                 yürüten öğrenci ekiplerinden oluşur.
             </p>
+
+            <ul class="team-roster" aria-label="2026–2027 yönetim ekibi">
+                <li class="team-roster-card">
+                    <div class="team-portrait">
+                        <img src="assets/team/miray-arslan.webp" alt="Miray Arslan portresi" width="1086" height="1536" loading="lazy" decoding="async">
+                    </div>
+                    <h3>Miray Arslan</h3>
+                    <p>Başkan</p>
+                </li>
+                <li class="team-roster-card">
+                    <div class="team-portrait">
+                        <img src="assets/team/furkan-duran.webp" alt="Furkan Duran portresi" width="1086" height="1536" loading="lazy" decoding="async">
+                    </div>
+                    <h3>Furkan Duran</h3>
+                    <p>Başkan Yardımcısı</p>
+                </li>
+                <li class="team-roster-card">
+                    <div class="team-portrait">
+                        <img src="assets/team/beril-yildirim.webp" alt="Beril Yıldırım portresi" width="1086" height="1536" loading="lazy" decoding="async">
+                    </div>
+                    <h3>Beril Yıldırım</h3>
+                    <p>Genel Sekreter</p>
+                </li>
+                <li class="team-roster-card">
+                    <div class="team-portrait">
+                        <img src="assets/team/sema-eren.webp" alt="Sema Eren portresi" width="1086" height="1536" loading="lazy" decoding="async">
+                    </div>
+                    <h3>Sema Eren</h3>
+                    <p>Sosyal Medya Yöneticisi</p>
+                </li>
+                <li class="team-roster-card">
+                    <div class="team-portrait">
+                        <img src="assets/team/emir-kekil.webp" alt="Emir Kekil portresi" width="1086" height="1536" loading="lazy" decoding="async">
+                    </div>
+                    <h3>Emir Kekil</h3>
+                    <p>Organizasyon Yöneticisi</p>
+                </li>
+                <li class="team-roster-card">
+                    <div class="team-portrait">
+                        <img src="assets/team/hakan-atalay.webp" alt="Hakan Atalay portresi" width="1086" height="1536" loading="lazy" decoding="async">
+                    </div>
+                    <h3>Hakan Atalay</h3>
+                    <p>Ekip Kaynak Yöneticisi (Sponsorluk)</p>
+                </li>
+                <li class="team-roster-card">
+                    <div class="team-portrait">
+                        <img src="assets/team/elif-othan.webp" alt="Elif Othan portresi" width="1086" height="1536" loading="lazy" decoding="async">
+                    </div>
+                    <h3>Elif Othan</h3>
+                    <p>İç İletişim Sorumlusu</p>
+                </li>
+                <li class="team-roster-card">
+                    <div class="team-portrait">
+                        <img src="assets/team/senay-uyanik.webp" alt="Senay Uyanık portresi" width="1086" height="1536" loading="lazy" decoding="async">
+                    </div>
+                    <h3>Senay Uyanık</h3>
+                    <p>Sosyal Medya Sorumlusu</p>
+                </li>
+                <li class="team-roster-card">
+                    <div class="team-portrait">
+                        <img src="assets/team/kubilay-dundar.webp" alt="Kubilay Dündar portresi" width="1086" height="1536" loading="lazy" decoding="async">
+                    </div>
+                    <h3>Kubilay Dündar</h3>
+                    <p>Sosyal Medya Sorumlusu</p>
+                </li>
+                <li class="team-roster-card">
+                    <div class="team-portrait">
+                        <img src="assets/team/omer-haznevi.webp" alt="Ömer Haznevi portresi" width="1086" height="1536" loading="lazy" decoding="async">
+                    </div>
+                    <h3>Ömer Haznevi</h3>
+                    <p>Organizasyon Sorumlusu</p>
+                </li>
+                <li class="team-roster-card">
+                    <div class="team-portrait">
+                        <img src="assets/team/barkin-karabag.webp" alt="Barkın Karabağ portresi" width="1086" height="1536" loading="lazy" decoding="async">
+                    </div>
+                    <h3>Barkın Karabağ</h3>
+                    <p>Organizasyon Sorumlusu</p>
+                </li>
+                <li class="team-roster-card">
+                    <div class="team-portrait">
+                        <img src="assets/team/arda-demirci.webp" alt="Arda Demirci portresi" width="1086" height="1536" loading="lazy" decoding="async">
+                    </div>
+                    <h3>Arda Demirci</h3>
+                    <p>Asil Üye</p>
+                </li>
+            </ul>
 
             <div class="team-grid">
 
