@@ -613,6 +613,49 @@
     .calendar-month-list { margin-top:18px;padding-top:16px;border-top:1px solid rgba(114,210,244,.16); }
     .calendar-month-list summary { cursor:pointer;color:#c3e9f8;font-size:14px;font-weight:bold; }
     .calendar-month-list ul { display:grid;gap:8px;list-style:none;margin-top:12px; }
+    .chat-view[hidden],.chat-view [hidden] { display:none !important; }
+    .chat-privacy { color:#bbcedd;font-size:13px;line-height:1.6;padding:12px 14px;background:rgba(114,210,244,.07);border:1px solid rgba(114,210,244,.2);border-radius:12px;margin:0 0 16px; }
+    .chat-privacy strong {color:#def3ff;}
+    .chat-layout {display:grid;grid-template-columns:minmax(190px, .65fr) minmax(0,1.5fr);gap:14px;align-items:stretch; }
+    .chat-contacts,.chat-thread,.chat-audit-form {border:1px solid rgba(114,210,244,.24);background:rgba(8,26,46,.86);border-radius:16px;min-width:0;overflow:hidden;}
+    .chat-list-top {padding:15px;display:grid;gap:10px;border-bottom:1px solid rgba(114,210,244,.16);}
+    .chat-list-top h3,.chat-thread-header h3 {font-size:16px;}
+    .chat-view input,.chat-view select,.chat-view textarea {width:100%;min-width:0;padding:10px 12px;font:inherit;font-size:14px;box-sizing:border-box;color:#eaf5fc;background:#081a2b;border:1px solid #34516a;border-radius:9px;color-scheme:dark;}
+    .chat-view textarea {resize:vertical;line-height:1.5;}
+    .chat-contact-list {display:grid;gap:3px;padding:7px;max-height:550px;overflow:auto;}
+    .chat-contact {display:flex;align-items:center;gap:10px;text-align:left;min-width:0;padding:10px;border:1px solid transparent;border-radius:10px;background:transparent;color:#e8f5fc;cursor:pointer;font:inherit;font-size:14px;}
+    .chat-contact:hover,.chat-contact[aria-pressed="true"] {background:rgba(114,210,244,.12);border-color:rgba(114,210,244,.27);}
+    .chat-contact span:last-child {overflow-wrap:anywhere;min-width:0;}
+    .chat-avatar {flex:none;display:grid;place-items:center;height:39px;width:39px;border-radius:50%;color:#d6f4ff;background:#164563;font-size:12px;font-weight:700;}
+    .chat-thread-header {display:flex;align-items:center;gap:11px;padding:15px;border-bottom:1px solid rgba(114,210,244,.16);}
+    .chat-muted {color:#a8bece;font-size:12px;line-height:1.5;}
+    .chat-contacts > .chat-muted {padding:12px;}
+    .chat-history-wrap {height:clamp(250px,48vh,560px);overflow-y:auto;padding:15px 12px;background:rgba(4,16,30,.45);}
+    .chat-messages {display:flex;flex-direction:column;gap:9px;}
+    .chat-bubble {max-width:86%;align-self:flex-start;border-radius:12px 12px 12px 3px;padding:10px 12px;background:#173349;border:1px solid #254860;min-width:0;}
+    .chat-bubble.mine {align-self:flex-end;background:#07536c;border-color:#18728e;border-radius:12px 12px 3px 12px;}
+    .chat-bubble.scheduled {background:#282f48;border:1px dashed #a899ed;}
+    .chat-bubble p,.chat-audit-message p {font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;}
+    .chat-bubble small,.chat-audit-message small {display:block;color:#b3cfdd;font-size:11px;line-height:1.45;margin-top:5px;}
+    .chat-compose {padding:13px;display:grid;gap:8px;border-top:1px solid rgba(114,210,244,.16);}
+    .chat-label {display:grid;gap:5px;color:#c4dce9;font-size:13px;font-weight:600;}
+    .chat-compose-actions {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+    .chat-button {padding:9px 13px;min-height:39px;color:#daf4ff;background:#132e43;border:1px solid #37637a;border-radius:9px;font:inherit;font-size:13px;cursor:pointer;}
+    .chat-button.primary {font-weight:700;background:#056681;border-color:#278fac;}
+    .chat-button:disabled {opacity:.5;cursor:not-allowed;}
+    .chat-button:focus-visible,.chat-contact:focus-visible {outline:2px solid #72d2f4;outline-offset:2px;}
+    .chat-older {display:block;margin:0 auto 12px;}
+    .chat-cancel {margin-top:7px;min-height:30px;font-size:11px;padding:5px 9px;}
+    .chat-schedule {padding:11px;background:rgba(115,112,211,.09);border-radius:9px;display:grid;gap:8px;}
+    .chat-feedback {font-size:13px;color:#b5dce9;line-height:1.5;padding:8px 14px;min-height:18px;}
+    .chat-audit-form {padding:15px;display:grid;gap:12px;}
+    .chat-audit-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px;}
+    .chat-audit-form > button {justify-self:start;}
+    .chat-audit-results {display:grid;gap:9px;}
+    .chat-audit-message {border:1px solid rgba(114,210,244,.24);background:#102b41;border-radius:11px;padding:12px;}
+    .chat-audit-message strong {font-size:13px;color:#a9e1f6;overflow-wrap:anywhere;}
+    .chat-audit-message p {margin-top:7px;}
+    @media(max-width:700px){.chat-layout{grid-template-columns:1fr;gap:10px}.chat-contact-list{max-height:175px}.chat-list-top{padding:11px}.chat-thread-header{padding:12px}.chat-history-wrap{height:clamp(240px,42vh,430px)}.chat-contact{padding:8px}.chat-bubble{max-width:90%}.chat-privacy{font-size:12px;}}
     .calendar-note-toolbar { display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:16px 0 8px; }
     .calendar-note-toolbar h3 { margin:0; }
     .calendar-note-button { min-height:36px; padding:7px 11px; border:1px solid rgba(114,210,244,.38); border-radius:8px;background:rgba(114,210,244,.12);color:#e7f7ff;font:inherit;font-size:12px;cursor:pointer; }
@@ -678,6 +721,8 @@
       <button type="button" class="panel-menu-item" id="panel-archive-button">
         Geçmiş Başvurular<span aria-hidden="true">›</span>
       </button>
+      <button type="button" class="panel-menu-item" id="panel-chat-button" hidden>Mesajlar<span aria-hidden="true">›</span></button>
+      <button type="button" class="panel-menu-item" id="panel-chat-audit-button" hidden>Mesaj Denetimi<span aria-hidden="true">›</span></button>
       <button type="button" class="panel-menu-item" id="audit-button" hidden>
         Yönetici Hareketleri
       </button>
@@ -776,6 +821,58 @@
       </section>
     </section>
 
+    <section class="chat-view" id="panel-chat" aria-labelledby="chat-view-title" hidden>
+      <div class="panel-view-header"><div><h2 class="panel-view-title" id="chat-view-title" tabindex="-1">Mesajlar</h2></div><button class="archive-back-button" type="button" id="chat-back">← Ana Panel</button></div>
+      <p class="chat-privacy"><strong>Yönetim içi iletişim.</strong> Mesajları gönderen ve alıcı okuyabilir. Uyuşmazlıkları incelemek için yetkili panel yöneticisi gönderilmiş mesajları inceleyebilir; denetim erişimleri kaydedilir. Planlanmış mesajlar gönderim saatine kadar yalnızca gönderene görünür.</p>
+      <div class="chat-layout">
+        <aside class="chat-contacts" aria-label="Ekip üyeleri">
+          <div class="chat-list-top"><h3>Ekip üyeleri</h3><input id="chat-search" type="search" aria-label="Ekip üyesi ara" placeholder="İsim ara"></div>
+          <div id="chat-contact-list" class="chat-contact-list"></div>
+          <p id="chat-contacts-empty" class="chat-muted" hidden></p>
+        </aside>
+        <section class="chat-thread" aria-label="Sohbet">
+          <div class="chat-thread-header">
+            <div id="chat-peer-avatar" class="chat-avatar" aria-hidden="true">OHT</div>
+            <div><h3 id="chat-peer-name">Sohbet seç</h3><p id="chat-peer-status" class="chat-muted">Bir ekip üyesiyle mesajlaşmaya başla.</p></div>
+          </div>
+          <div id="chat-thread-content" class="chat-thread-content" hidden>
+            <div class="chat-history-wrap">
+              <button type="button" id="chat-older" class="chat-button chat-older" hidden>Daha eski mesajlar</button>
+              <div id="chat-messages" class="chat-messages" role="log" aria-live="polite" aria-label="Mesajlar"></div>
+            </div>
+            <form id="chat-compose" class="chat-compose">
+              <label class="chat-label" for="chat-body">Mesaj</label>
+              <textarea id="chat-body" required maxlength="6000" rows="3" placeholder="Mesajını yaz…"></textarea>
+              <div class="chat-compose-actions">
+                <button type="button" class="chat-button" id="chat-schedule-toggle" aria-expanded="false">◷ Gönderimi planla</button>
+                <button type="submit" class="chat-button primary" id="chat-send">Gönder</button>
+              </div>
+              <div id="chat-schedule" class="chat-schedule" hidden>
+                <label class="chat-label" for="chat-deliver-at">Gönderim tarihi ve saati (Türkiye)</label>
+                <input type="datetime-local" id="chat-deliver-at">
+                <p class="chat-muted">Seçtiğin saatte alıcının gelen kutusunda görünür. O sırada paneli açık tutman gerekmez.</p>
+              </div>
+            </form>
+          </div>
+          <p id="chat-feedback" class="chat-feedback" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </section>
+    <section class="chat-view" id="panel-chat-audit" aria-labelledby="chat-audit-title" hidden>
+      <div class="panel-view-header"><div><h2 class="panel-view-title" id="chat-audit-title" tabindex="-1">Mesaj Denetimi</h2></div><button class="archive-back-button" type="button" id="chat-audit-back">← Ana Panel</button></div>
+      <p class="chat-privacy"><strong>Yalnızca yetkili panel yöneticisi.</strong> Uyuşmazlık veya yönetim süreciyle ilgili bir inceleme için gönderilmiş mesajları görüntüleyebilirsin. Her inceleme gerekçesi ile birlikte kaydedilir. Henüz gönderilmemiş planlı mesajlar burada yer almaz.</p>
+      <form id="chat-audit-form" class="chat-audit-form">
+        <div class="chat-audit-filters">
+          <label class="chat-label">Kişi 1<select id="chat-audit-first"><option value="">Tümü</option></select></label>
+          <label class="chat-label">Kişi 2<select id="chat-audit-second"><option value="">Tümü</option></select></label>
+          <label class="chat-label">Şu tarihten önce (Türkiye)<input type="datetime-local" id="chat-audit-before"></label>
+        </div>
+        <label class="chat-label">İnceleme gerekçesi<textarea id="chat-audit-reason" rows="2" minlength="5" maxlength="500" required placeholder="Örn. Etkinlik afişiyle ilgili uyuşmazlık"></textarea></label>
+        <button class="chat-button primary" id="chat-audit-submit" type="submit">Mesajları incele</button>
+      </form>
+      <p id="chat-audit-feedback" class="chat-feedback" role="status"></p>
+      <div id="chat-audit-results" class="chat-audit-results" aria-live="polite"></div>
+    </section>
     <section class="archive-view" id="past-applications-section" aria-labelledby="past-applications-title" hidden>
       <div class="panel-view-header">
         <div>
@@ -956,11 +1053,15 @@
       const homeButton = document.getElementById("panel-home-button");
       const archiveButton = document.getElementById("panel-archive-button");
       const auditButton = document.getElementById("audit-button");
-      const navigation = { home: homeButton, archive: archiveButton, audit: auditButton };
+      const chat = document.getElementById("panel-chat"), chatAudit = document.getElementById("panel-chat-audit");
+      const chatButton = document.getElementById("panel-chat-button"), chatAuditButton = document.getElementById("panel-chat-audit-button");
+      const navigation = { home: homeButton, archive: archiveButton, audit: auditButton, chat:chatButton, chatAudit:chatAuditButton };
       const headings = {
         home: document.getElementById("panel-overview-title"),
         archive: document.getElementById("past-applications-title"),
-        audit: document.getElementById("audit-view-title")
+        audit: document.getElementById("audit-view-title"),
+        chat: document.getElementById("chat-view-title"),
+        chatAudit: document.getElementById("chat-audit-title")
       };
 
       function closeMenu(restoreFocus = true) {
@@ -980,7 +1081,10 @@
       }
 
       function showView(view) {
-        if (view === "audit" && auditButton.hidden) return;
+        if ((view === "audit" && auditButton.hidden) || (view === "chat" && chatButton.hidden) || (view === "chatAudit" && chatAuditButton.hidden)) return;
+        chat.hidden = view !== "chat";
+        chatAudit.hidden = view !== "chatAudit";
+        window.dispatchEvent(new CustomEvent("oht-panel-view",{detail:{view}}));
         home.hidden = view !== "home";
         archive.hidden = view !== "archive";
         audit.classList.toggle("visible", view === "audit");
@@ -1001,6 +1105,10 @@
       backdrop.addEventListener("click", () => closeMenu());
       homeButton.addEventListener("click", () => showView("home"));
       archiveButton.addEventListener("click", () => showView("archive"));
+      chatButton.addEventListener("click", () => showView("chat"));
+      chatAuditButton.addEventListener("click", () => showView("chatAudit"));
+      document.getElementById("chat-back").addEventListener("click", () => showView("home"));
+      document.getElementById("chat-audit-back").addEventListener("click", () => showView("home"));
 
       document.getElementById("archive-back-button").addEventListener("click", () => showView("home"));
       auditButton.addEventListener("click", () => showView("audit"));
@@ -1309,7 +1417,8 @@
   </script>
 
   <script src="supabase-config.js"></script>
-  <script src="yonetim-paneli.js?v=20261223-7"></script>
+  <script src="yonetim-mesajlar.js?v=20261223-8"></script>
+  <script src="yonetim-paneli.js?v=20261223-8"></script>
 
 </body>
 </html>
