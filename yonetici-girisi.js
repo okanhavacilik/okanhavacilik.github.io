@@ -10,7 +10,8 @@ const passwordInput = document.querySelector(
 
 const passwordToggle = document.getElementById("passwordToggle");
 
-if (passwordToggle && passwordInput) {
+if (passwordToggle && passwordInput && passwordToggle.dataset.toggleBound !== "true") {
+  passwordToggle.dataset.toggleBound = "true";
   passwordToggle.addEventListener("click", () => {
     const showPassword = passwordInput.type === "password";
     passwordInput.type = showPassword ? "text" : "password";
