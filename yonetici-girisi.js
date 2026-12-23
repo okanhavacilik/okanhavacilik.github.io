@@ -8,6 +8,26 @@ const passwordInput = document.querySelector(
   "#password, input[type='password']"
 );
 
+const passwordToggle = document.getElementById("passwordToggle");
+
+if (passwordToggle && passwordInput) {
+  passwordToggle.addEventListener("click", () => {
+    const showPassword = passwordInput.type === "password";
+    passwordInput.type = showPassword ? "text" : "password";
+
+    passwordToggle.setAttribute(
+      "aria-label",
+      showPassword ? "Şifreyi gizle" : "Şifreyi göster"
+    );
+
+    const icon = passwordToggle.querySelector("i");
+    if (icon) {
+      icon.classList.toggle("fa-eye", !showPassword);
+      icon.classList.toggle("fa-eye-slash", showPassword);
+    }
+  });
+}
+
 const submitButton = loginForm.querySelector(
   "button[type='submit']"
 );
