@@ -613,6 +613,27 @@
     .calendar-month-list { margin-top:18px;padding-top:16px;border-top:1px solid rgba(114,210,244,.16); }
     .calendar-month-list summary { cursor:pointer;color:#c3e9f8;font-size:14px;font-weight:bold; }
     .calendar-month-list ul { display:grid;gap:8px;list-style:none;margin-top:12px; }
+    .work-view[hidden],.work-view [hidden] {display:none !important;}
+    .work-award {background:linear-gradient(135deg,#102c43,#152b44 70%,#293e49);border:1px solid rgba(114,210,244,.24);border-radius:18px;padding:18px;display:grid;gap:14px;}
+    .work-month-nav {display:grid;grid-template-columns:42px 1fr 42px;gap:8px;align-items:center;}.work-month-nav h3{text-align:center;text-transform:capitalize;font-size:18px;}
+    .work-award-main {display:flex;align-items:center;gap:16px;padding:13px 0;min-width:0;}
+    .work-trophy {flex:none;width:66px;height:66px;display:grid;place-items:center;border-radius:17px;background:rgba(249,211,110,.12);color:#f9d36e;font-size:32px;border:1px solid rgba(249,211,110,.25);}
+    .work-award-copy {min-width:0;}.work-award-label{color:#f9d36e;font-size:12px;font-weight:700;letter-spacing:.04em;margin-bottom:5px;}.work-award-copy h3{font-size:clamp(18px,3vw,25px);overflow-wrap:anywhere;}
+    .work-award-foot {display:flex;gap:8px 18px;flex-wrap:wrap;border-top:1px solid rgba(114,210,244,.16);padding-top:12px;color:#d5ebfa;font-size:13px;font-weight:600;}
+    .work-muted {color:#aac1d1;font-size:12px;line-height:1.55;}
+    .work-toolbar {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:20px 0 8px;}.work-toolbar h3{font-size:19px;}
+    .work-form,.work-record {padding:15px;border:1px solid rgba(114,210,244,.24);border-radius:13px;background:rgba(8,26,46,.86);display:grid;gap:10px;}
+    .work-form {margin-top:14px;}.work-form h3 {font-size:16px;}
+    .work-view label {display:grid;gap:5px;min-width:0;font-size:13px;font-weight:600;color:#c0d8e8;}
+    .work-view input,.work-view select,.work-view textarea{width:100%;min-width:0;box-sizing:border-box;font:inherit;font-weight:400;font-size:14px;color:#eaf5fc;background:#081a2b;border:1px solid #34516a;border-radius:9px;padding:10px;color-scheme:dark;}
+    .work-view textarea {resize:vertical;line-height:1.55;}
+    .work-fields,.work-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px;}
+    .work-filters {margin:10px 0 14px;}.work-list {display:grid;gap:11px;}
+    .work-record-header {display:flex;align-items:flex-start;justify-content:space-between;gap:9px;}.work-record-header h4{font-size:16px;overflow-wrap:anywhere;line-height:1.4;}.work-record-meta{font-size:12px;color:#a5c1d4;line-height:1.5;margin-top:4px;overflow-wrap:anywhere;}
+    .work-status {flex:none;padding:5px 8px;font-size:11px;border-radius:7px;background:rgba(249,211,110,.15);color:#f9d36e;}.work-status.approved{background:rgba(102,220,149,.13);color:#66dc95;}.work-status.rejected{background:rgba(255,116,127,.13);color:#ff979f;}
+    .work-details {white-space:pre-wrap;overflow-wrap:anywhere;color:#e0edf5;font-size:14px;line-height:1.6;}.work-evidence{color:#9bdff6;font-size:13px;overflow-wrap:anywhere;text-decoration:underline;}
+    .work-actions {display:flex;flex-wrap:wrap;align-items:center;gap:7px;}.work-reject {display:grid;gap:8px;border-top:1px solid rgba(114,210,244,.16);padding-top:10px;}
+    @media(max-width:600px){.work-award{padding:14px}.work-award-main{gap:12px}.work-trophy{width:52px;height:52px;font-size:24px}.work-record{padding:12px}.work-filters{grid-template-columns:1fr 1fr}.work-filters label:last-child{grid-column:1/-1;}.work-status{max-width:100px;white-space:normal;text-align:center;}}
     .chat-view[hidden],.chat-view [hidden] { display:none !important; }
     .chat-privacy { color:#bbcedd;font-size:13px;line-height:1.6;padding:12px 14px;background:rgba(114,210,244,.07);border:1px solid rgba(114,210,244,.2);border-radius:12px;margin:0 0 16px; }
     .chat-privacy strong {color:#def3ff;}
@@ -721,6 +742,7 @@
       <button type="button" class="panel-menu-item" id="panel-archive-button">
         Geçmiş Başvurular<span aria-hidden="true">›</span>
       </button>
+      <button type="button" class="panel-menu-item" id="panel-work-button" hidden>Çalışma Günlüğü<span aria-hidden="true">›</span></button>
       <button type="button" class="panel-menu-item" id="panel-chat-button" hidden>Mesajlar<span aria-hidden="true">›</span></button>
       <button type="button" class="panel-menu-item" id="panel-chat-audit-button" hidden>Mesaj Denetimi<span aria-hidden="true">›</span></button>
       <button type="button" class="panel-menu-item" id="audit-button" hidden>
@@ -821,6 +843,42 @@
       </section>
     </section>
 
+    <section id="panel-work" class="work-view" aria-labelledby="work-view-title" hidden>
+      <div class="panel-view-header"><div><h2 class="panel-view-title" id="work-view-title" tabindex="-1">Çalışma Günlüğü</h2><p>Ekip katkıları, tamamlanan işler ve aylık başarı</p></div><button type="button" class="archive-back-button" id="work-back">← Ana Panel</button></div>
+      <div class="work-award">
+        <div class="work-month-nav">
+          <button type="button" class="calendar-arrow" id="work-prev" aria-label="Önceki ay">‹</button><h3 id="work-month-title" aria-live="polite"></h3><button type="button" class="calendar-arrow" id="work-next" aria-label="Sonraki ay">›</button>
+        </div>
+        <div class="work-award-main">
+          <div class="work-trophy" aria-hidden="true">🏆</div>
+          <div class="work-award-copy"><p class="work-award-label" id="work-award-label">Bu ayın lideri</p><h3 id="work-winner">Katkılar yükleniyor…</h3><p id="work-winner-detail" class="work-muted"></p></div>
+        </div>
+        <div class="work-award-foot"><span id="work-my-points">Kendi puanın: —</span><span id="work-team-points">Ekip puanı: —</span></div>
+        <p class="work-muted">Her bağımsız olarak onaylanmış farklı çalışma 1 puandır. Eşit puanda ortak birincilik verilir. Kendi kaydına verilen onay yarışmaya puan kazandırmaz.</p>
+      </div>
+      <div class="work-toolbar"><h3>Çalışmalar</h3><button type="button" id="work-add" class="chat-button primary">+ Çalışma ekle</button></div>
+      <p class="work-muted">Tamamlanan işini ve varsa kanıt bağlantısını ekle. Onaylanan katkılar yetkili ekibe görünür; inceleme bekleyen ve reddedilen kayıtları yalnızca sen ve yetkili inceleyici görebilir.</p>
+      <form id="work-form" class="work-form" hidden>
+        <h3 id="work-form-title">Tamamlanan çalışmayı kaydet</h3>
+        <div class="work-fields">
+          <label>Çalışma tarihi<input type="date" id="work-date" required></label>
+          <label>Çalışma türü<select id="work-category" required>
+            <option value="organization">Etkinlik / organizasyon</option><option value="social">Sosyal medya paylaşımı</option><option value="design">Tasarım / içerik üretimi</option><option value="sponsorship">Sponsorluk / iş birliği</option><option value="technical">Teknik gezi / proje</option><option value="meeting">Toplantı / ekip koordinasyonu</option><option value="other">Diğer katkı</option>
+          </select></label>
+        </div>
+        <label>Çalışma başlığı<input id="work-title" maxlength="150" placeholder="Örn. 26 Aralık etkinliğinin afişini tasarladım" required></label>
+        <label>Ne yaptın? <textarea id="work-details" rows="4" maxlength="4000" placeholder="Üstlendiğin işi, katkını ve sonucunu açıklayabilirsin." required></textarea></label>
+        <label>Kanıt / paylaşım bağlantısı (isteğe bağlı)<input id="work-evidence" type="url" maxlength="1500" placeholder="https://..."></label>
+        <div class="work-actions"><button type="submit" class="chat-button primary" id="work-submit">İncelemeye gönder</button><button type="button" class="chat-button" id="work-cancel">Vazgeç</button></div>
+      </form>
+      <p id="work-feedback" class="chat-feedback" role="status" aria-live="polite"></p>
+      <div class="work-filters">
+        <label>Görüntüle<select id="work-filter"><option value="all">Tüm görünür kayıtlar</option><option value="mine">Benim çalışmalarım</option><option value="approved">Onaylananlar</option><option value="pending">İnceleme bekleyenler</option><option value="rejected">Reddedilenler</option></select></label>
+        <label>Tür<select id="work-type-filter"><option value="">Tümü</option><option value="organization">Etkinlik / organizasyon</option><option value="social">Sosyal medya paylaşımı</option><option value="design">Tasarım / içerik üretimi</option><option value="sponsorship">Sponsorluk / iş birliği</option><option value="technical">Teknik gezi / proje</option><option value="meeting">Toplantı / ekip koordinasyonu</option><option value="other">Diğer katkı</option></select></label>
+        <label>Ara<input id="work-search" type="search" placeholder="İsim veya çalışma"></label>
+      </div>
+      <div id="work-list" class="work-list"></div><p id="work-empty" class="work-muted" hidden>Bu ay için bu filtreye uygun çalışma yok.</p>
+    </section>
     <section class="chat-view" id="panel-chat" aria-labelledby="chat-view-title" hidden>
       <div class="panel-view-header"><div><h2 class="panel-view-title" id="chat-view-title" tabindex="-1">Mesajlar</h2></div><button class="archive-back-button" type="button" id="chat-back">← Ana Panel</button></div>
       <p class="chat-privacy"><strong>Yönetim içi iletişim.</strong> Mesajları gönderen ve alıcı okuyabilir. Uyuşmazlıkları incelemek için yetkili panel yöneticisi gönderilmiş mesajları inceleyebilir; denetim erişimleri kaydedilir. Planlanmış mesajlar gönderim saatine kadar yalnızca gönderene görünür.</p>
@@ -1055,13 +1113,15 @@
       const auditButton = document.getElementById("audit-button");
       const chat = document.getElementById("panel-chat"), chatAudit = document.getElementById("panel-chat-audit");
       const chatButton = document.getElementById("panel-chat-button"), chatAuditButton = document.getElementById("panel-chat-audit-button");
-      const navigation = { home: homeButton, archive: archiveButton, audit: auditButton, chat:chatButton, chatAudit:chatAuditButton };
+      const work=document.getElementById("panel-work"),workButton=document.getElementById("panel-work-button");
+      const navigation = { home: homeButton, archive: archiveButton, audit: auditButton, chat:chatButton, chatAudit:chatAuditButton, work:workButton };
       const headings = {
         home: document.getElementById("panel-overview-title"),
         archive: document.getElementById("past-applications-title"),
         audit: document.getElementById("audit-view-title"),
         chat: document.getElementById("chat-view-title"),
-        chatAudit: document.getElementById("chat-audit-title")
+        chatAudit: document.getElementById("chat-audit-title"),
+        work: document.getElementById("work-view-title")
       };
 
       function closeMenu(restoreFocus = true) {
@@ -1081,7 +1141,8 @@
       }
 
       function showView(view) {
-        if ((view === "audit" && auditButton.hidden) || (view === "chat" && chatButton.hidden) || (view === "chatAudit" && chatAuditButton.hidden)) return;
+        if ((view === "audit" && auditButton.hidden) || (view === "chat" && chatButton.hidden) || (view === "chatAudit" && chatAuditButton.hidden) || (view === "work" && workButton.hidden)) return;
+        work.hidden = view !== "work";
         chat.hidden = view !== "chat";
         chatAudit.hidden = view !== "chatAudit";
         window.dispatchEvent(new CustomEvent("oht-panel-view",{detail:{view}}));
@@ -1105,6 +1166,8 @@
       backdrop.addEventListener("click", () => closeMenu());
       homeButton.addEventListener("click", () => showView("home"));
       archiveButton.addEventListener("click", () => showView("archive"));
+      workButton.addEventListener("click", () => showView("work"));
+      document.getElementById("work-back").addEventListener("click", () => showView("home"));
       chatButton.addEventListener("click", () => showView("chat"));
       chatAuditButton.addEventListener("click", () => showView("chatAudit"));
       document.getElementById("chat-back").addEventListener("click", () => showView("home"));
@@ -1418,7 +1481,8 @@
 
   <script src="supabase-config.js"></script>
   <script src="yonetim-mesajlar.js?v=20261223-8"></script>
-  <script src="yonetim-paneli.js?v=20261223-8"></script>
+  <script src="yonetim-calismalar.js?v=20261223-9"></script>
+  <script src="yonetim-paneli.js?v=20261223-9"></script>
 
 </body>
 </html>
