@@ -613,6 +613,14 @@
     .calendar-month-list { margin-top:18px;padding-top:16px;border-top:1px solid rgba(114,210,244,.16); }
     .calendar-month-list summary { cursor:pointer;color:#c3e9f8;font-size:14px;font-weight:bold; }
     .calendar-month-list ul { display:grid;gap:8px;list-style:none;margin-top:12px; }
+    .work-stage-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 16px;}
+    .work-stage-tabs button{min-height:48px;border:1px solid #34516a;border-radius:10px;padding:8px 5px;background:#102b41;color:#bfd7e7;font-size:13px;font-weight:700;cursor:pointer;line-height:1.3;}
+    .work-stage-tabs button[aria-pressed="true"]{color:#f2fbff;background:#07647f;border-color:#43a7c8;}
+    .work-outcome{font-size:12px;color:#a9dff5;font-weight:700;line-height:1.5;}
+    .work-outreach-log{border-top:1px solid rgba(114,210,244,.18);padding-top:9px;display:grid;gap:7px;}
+    .work-outreach-entry{padding:8px 10px;background:rgba(114,210,244,.06);border-radius:8px;display:grid;gap:4px;}
+    .work-outreach-entry p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#d0e0ea;line-height:1.5;}
+    .task-priority{font-size:11px;border-radius:7px;padding:5px 8px;color:#a9dff5;background:rgba(114,210,244,.11);flex:none;}.task-priority.urgent,.task-priority.overdue{color:#ff939d;background:rgba(255,116,127,.14);}.task-priority.high{color:#f9d36e;background:rgba(249,211,110,.13);}
     .work-view[hidden],.work-view [hidden] {display:none !important;}
     .work-award {background:linear-gradient(135deg,#102c43,#152b44 70%,#293e49);border:1px solid rgba(114,210,244,.24);border-radius:18px;padding:18px;display:grid;gap:14px;}
     .work-month-nav {display:grid;grid-template-columns:42px 1fr 42px;gap:8px;align-items:center;}.work-month-nav h3{text-align:center;text-transform:capitalize;font-size:18px;}
@@ -845,6 +853,10 @@
 
     <section id="panel-work" class="work-view" aria-labelledby="work-view-title" hidden>
       <div class="panel-view-header"><div><h2 class="panel-view-title" id="work-view-title" tabindex="-1">Çalışma Günlüğü</h2><p>Ekip katkıları, tamamlanan işler ve aylık başarı</p></div><button type="button" class="archive-back-button" id="work-back">← Ana Panel</button></div>
+      <nav class="work-stage-tabs" aria-label="Çalışma günlüğü bölümleri">
+        <button type="button" data-work-tab="done" aria-pressed="true">Yaptıklarım</button><button type="button" data-work-tab="required" aria-pressed="false">Yapmam Gerekenler</button><button type="button" data-work-tab="planned" aria-pressed="false">Yapacaklarım</button>
+      </nav>
+      <div id="work-done-panel">
       <div class="work-award">
         <div class="work-month-nav">
           <button type="button" class="calendar-arrow" id="work-prev" aria-label="Önceki ay">‹</button><h3 id="work-month-title" aria-live="polite"></h3><button type="button" class="calendar-arrow" id="work-next" aria-label="Sonraki ay">›</button>
@@ -868,6 +880,13 @@
         </div>
         <label>Çalışma başlığı<input id="work-title" maxlength="150" placeholder="Örn. 26 Aralık etkinliğinin afişini tasarladım" required></label>
         <label>Ne yaptın? <textarea id="work-details" rows="4" maxlength="4000" placeholder="Üstlendiğin işi, katkını ve sonucunu açıklayabilirsin." required></textarea></label>
+        <div class="work-fields">
+          <label>Girişimin sonucu<select id="work-outcome"><option value="completed">Gerçekleşti / tamamlandı</option><option value="positive">Olumlu dönüş</option><option value="negative">Olumsuz dönüş / red</option><option value="waiting">Yanıt bekleniyor</option><option value="no_result">Sonuçsuz kaldı</option></select></label>
+          <label>Firma / konuk / kurum <input id="work-target" maxlength="200" placeholder="Her firma için ayrı çalışma"></label>
+          <label>İletişim kişisi (isteğe bağlı)<input id="work-contact" maxlength="160" placeholder="Örn. Selin Hanım"></label>
+          <label>İletişim kanalı<select id="work-channel"><option value="">Seç / uygulanmıyor</option><option value="email">E-posta</option><option value="phone">Telefon</option><option value="message">Mesaj</option><option value="meeting">Yüz yüze</option><option value="other">Diğer</option></select></label>
+        </div>
+        <p class="work-muted">Sponsorluk çalışmalarında firma ve iletişim kanalı zorunludur. Olumsuz veya yanıtsız girişimler de incelemeye gönderilebilir.</p>
         <label>Kanıt / paylaşım bağlantısı (isteğe bağlı)<input id="work-evidence" type="url" maxlength="1500" placeholder="https://..."></label>
         <div class="work-actions"><button type="submit" class="chat-button primary" id="work-submit">İncelemeye gönder</button><button type="button" class="chat-button" id="work-cancel">Vazgeç</button></div>
       </form>
@@ -878,6 +897,34 @@
         <label>Ara<input id="work-search" type="search" placeholder="İsim veya çalışma"></label>
       </div>
       <div id="work-list" class="work-list"></div><p id="work-empty" class="work-muted" hidden>Bu ay için bu filtreye uygun çalışma yok.</p>
+      <details class="calendar-month-list" id="work-closed-section" hidden><summary>Kapatılan görevler</summary><div id="work-closed-tasks" class="work-list"></div></details>
+      </div>
+      <div id="work-task-panel" hidden>
+        <div class="work-toolbar"><div><h3 id="task-heading">Yapmam Gerekenler</h3><p id="task-caption" class="work-muted"></p></div><button type="button" class="chat-button primary" id="task-add">+ Görev ekle / ata</button></div>
+        <form id="task-form" class="work-form" hidden>
+          <h3 id="task-form-title">Görev oluştur</h3>
+          <div class="work-fields">
+            <label>Sorumlu<select id="task-assignee" required></select></label>
+            <label>Bölüm<select id="task-stage"><option value="required">Yapmam Gerekenler</option><option value="planned">Yapacaklarım</option></select></label>
+            <label>Öncelik<select id="task-priority"><option value="urgent">Acil</option><option value="high">Yüksek</option><option value="normal" selected>Normal</option><option value="low">Düşük</option></select></label>
+            <label>Son tarih (takvime işlenir)<input type="date" id="task-date"></label>
+            <label>Tür<select id="task-category">
+              <option value="organization">Etkinlik / organizasyon</option><option value="social">Sosyal medya paylaşımı</option><option value="design">Tasarım / içerik üretimi</option><option value="sponsorship">Sponsorluk / iş birliği</option><option value="technical">Teknik gezi / proje</option><option value="meeting">Toplantı / ekip koordinasyonu</option><option value="other">Diğer katkı</option>
+            </select></label>
+          </div>
+          <label>Görev başlığı<input id="task-title" maxlength="150" required placeholder="Örn. Selin Hanım'a hatırlatma mesajı gönder"></label>
+          <label>Detaylar<textarea id="task-details" rows="3" maxlength="4000" placeholder="Gereken bilgiler ve sonraki adım"></textarea></label>
+          <div class="work-fields">
+            <label>Firma / konuk / kurum<input id="task-target" maxlength="200" placeholder="Sponsorluk için zorunlu"></label>
+            <label>İletişim kişisi<input id="task-contact" maxlength="160" placeholder="İsteğe bağlı"></label>
+            <label>İletişim kanalı<select id="task-channel"><option value="">Uygulanmıyor</option><option value="email">E-posta</option><option value="phone">Telefon</option><option value="message">Mesaj</option><option value="meeting">Yüz yüze</option><option value="other">Diğer</option></select></label>
+          </div>
+          <div class="work-actions"><button type="submit" class="chat-button primary" id="task-save">Görevi kaydet</button><button type="button" class="chat-button" id="task-cancel">Vazgeç</button></div>
+        </form>
+        <p id="task-feedback" class="chat-feedback" role="status"></p>
+        <div class="work-filters"><label>Görüntüle<select id="task-scope"><option value="mine">Benim görevlerim</option><option value="assigned">Atadığım görevler</option><option value="all">Tüm yetkili görevler</option></select></label><label>Ara<input id="task-search" type="search" placeholder="Görev, kişi veya firma"></label></div>
+        <div id="task-list" class="work-list"></div><p id="task-empty" class="work-muted" hidden>Bu bölümde kayıtlı görev yok.</p>
+      </div>
     </section>
     <section class="chat-view" id="panel-chat" aria-labelledby="chat-view-title" hidden>
       <div class="panel-view-header"><div><h2 class="panel-view-title" id="chat-view-title" tabindex="-1">Mesajlar</h2></div><button class="archive-back-button" type="button" id="chat-back">← Ana Panel</button></div>
@@ -1281,9 +1328,14 @@
       // Management events are loaded from the authorized Supabase session.
       let clubEvents = [];
       let undatedEvents = [];
-      let managementNotes = [], noteViewerId = null, editingNoteId = null, noteBusy = false;
+      let managementNotes = [], workTasks = [], noteViewerId = null, editingNoteId = null, noteBusy = false;
       const colors = {note:"#bb98ff",soon:"#ff747f",completed:"#66dc95",planned:"#60aaff",cancelled:"#f9d36e",special:"#f3f7fa",holiday:"#8393a5",exam:"#8393a5"};
       function state(event, now) {
+        if (event.kind === "task") {
+          if(event.status==="completed"||event.status==="cancelled")return event.status;
+          const days=(dateValue(event.start)-dateValue(now))/dayMs;
+          return days<=7?"soon":"planned";
+        }
         if (event.kind === "note" && event.status === "none") return "note";
         if (event.kind !== "club" && event.kind !== "note") return event.kind;
         if (event.status === "completed" || event.status === "cancelled") return event.status;
@@ -1293,6 +1345,7 @@
         return remaining >= 0 && remaining <= 7 ? "soon" : "planned";
       }
       function label(event, now) {
+        if(event.kind==="task")return ["Görev",event.assignee_name,event.status==="completed"?"Tamamlandı":event.status==="cancelled"?"İptal":event.start<now?"Süresi geçti":event.stage==="required"?"Yapılması gerekiyor":"Planlandı"].filter(Boolean).join(" · ");
         if (event.kind === "note") {
           const type = {note:"Not",task:"Görev",event:"Etkinlik",meeting:"Toplantı"}[event.category] || "Not";
           const status = {none:"",planned:"Planlandı",completed:"Tamamlandı",cancelled:"İptal edildi"}[event.status] || "";
@@ -1310,7 +1363,7 @@
         return [
           ...recurringSpecial.map(([md,title])=>make(year+"-"+md,year+"-"+md,title,"special")),
           ...recurringHolidays.map(([md,title])=>make(year+"-"+md,year+"-"+md,title,"holiday")),
-          ...holidays,...exams,...clubEvents,...managementNotes
+          ...holidays,...exams,...clubEvents,...managementNotes,...workTasks
         ];
       }
       let selected = today(), year=Number(selected.slice(0,4)), month=Number(selected.slice(5,7))-1;
@@ -1363,7 +1416,7 @@
           button.setAttribute("aria-pressed",String(iso===selected));
           if(iso===now){button.classList.add("is-today");button.setAttribute("aria-current","date");}
           if(entries.some(e=>e.kind==="holiday"||e.kind==="exam"))button.classList.add("is-restricted");
-          const ringStates=[...new Set(entries.filter(e=>e.kind==="club"||e.kind==="special"||e.kind==="note").map(e=>state(e,now)))];
+          const ringStates=[...new Set(entries.filter(e=>e.kind==="club"||e.kind==="special"||e.kind==="note"||e.kind==="task").map(e=>state(e,now)))];
           const priority=["soon","cancelled","completed","planned","special","note"];
           ringStates.sort((a,b)=>priority.indexOf(a)-priority.indexOf(b));
           const number=document.createElement("span");number.className="calendar-number";number.textContent=String(day);
@@ -1439,6 +1492,11 @@
         catch{noteFeedback.textContent="Not silinemedi. Tekrar dene.";}
         finally{setNoteBusy(false);}
       }
+      window.addEventListener("oht-work-tasks-loaded",event=>{
+        if(!Array.isArray(event.detail?.rows))return;
+        workTasks=event.detail.rows.filter(t=>t.due_date).map(t=>({id:t.id,start:t.due_date,end:t.due_date,title:"Görev: "+t.title,notes:t.details,kind:"task",status:t.status,stage:t.stage,assignee_name:t.assignee_name}));
+        draw();
+      });
       window.addEventListener("oht-notes-loaded",event=>{
         if(event.detail?.error||!Array.isArray(event.detail?.rows)){
           noteFeedback.textContent="Takvim notları yüklenemedi. Sayfayı yenileyerek tekrar dene.";
@@ -1481,8 +1539,9 @@
 
   <script src="supabase-config.js"></script>
   <script src="yonetim-mesajlar.js?v=20261223-8"></script>
-  <script src="yonetim-calismalar.js?v=20261223-9"></script>
-  <script src="yonetim-paneli.js?v=20261223-9"></script>
+  <script src="yonetim-calismalar.js?v=20261223-10"></script>
+  <script src="yonetim-gorevler.js?v=20261223-10"></script>
+  <script src="yonetim-paneli.js?v=20261223-10"></script>
 
 </body>
 </html>
