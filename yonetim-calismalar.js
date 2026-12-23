@@ -3,6 +3,9 @@
   const $=id=>document.getElementById(id), form=$("work-form"), feedback=$("work-feedback"), list=$("work-list");
   const typeNames={organization:"Etkinlik / organizasyon",social:"Sosyal medya paylaşımı",design:"Tasarım / içerik üretimi",sponsorship:"Sponsorluk / iş birliği",technical:"Teknik gezi / proje",meeting:"Toplantı / ekip koordinasyonu",other:"Diğer katkı"};
   const statusNames={pending:"İnceleme bekliyor",approved:"Onaylandı",rejected:"Reddedildi"};
+  const outcomeNames={completed:"Gerçekleşti / tamamlandı",positive:"Olumlu dönüş",negative:"Olumsuz dönüş / red",waiting:"Yanıt bekleniyor",no_result:"Sonuçsuz kaldı"};
+  const channels={email:"E-posta",phone:"Telefon",message:"Mesaj",meeting:"Yüz yüze",other:"Diğer"};
+  let outreachUpdates=[];
   const today=()=>{const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).reduce((a,b)=>(a[b.type]=b.value,a),{});return p.year+"-"+p.month+"-"+p.day;};
   const fmtDate=iso=>new Intl.DateTimeFormat("tr-TR",{timeZone:"UTC",day:"numeric",month:"long",year:"numeric"}).format(new Date(iso+"T12:00:00Z"));
   const fmtMonth=(year,month)=>new Intl.DateTimeFormat("tr-TR",{timeZone:"UTC",month:"long",year:"numeric"}).format(new Date(Date.UTC(year,month,1)));
@@ -31,13 +34,29 @@
   function verifiedLink(value){try{const url=new URL(value);return url.protocol==="https:"&&!url.username&&!url.password?url:null;}catch{return null;}}
   function renderList(){
     const mode=$("work-filter").value,type=$("work-type-filter").value,term=$("work-search").value.toLocaleLowerCase("tr-TR").trim();
-    const filtered=rows.filter(r=>(mode==="all"||mode==="mine"&&r.author_id===viewer||r.status===mode)&&(!type||r.category===type)&&(!term||[r.author_name,r.title,r.details].some(v=>String(v).toLocaleLowerCase("tr-TR").includes(term))));
+    const filtered=rows.filter(r=>(mode==="all"||mode==="mine"&&r.author_id===viewer||r.status===mode)&&(!type||r.category===type)&&(!term||[r.author_name,r.title,r.details,r.target_name||"",r.contact_name||""].some(v=>String(v).toLocaleLowerCase("tr-TR").includes(term))));
     list.replaceChildren();$("work-empty").hidden=filtered.length!==0;
     for(const r of filtered){
       const card=document.createElement("article");card.className="work-record";
       const header=document.createElement("div");header.className="work-record-header";const heading=document.createElement("div");
       heading.append(text("h4",r.title),text("p",r.author_name+" · "+fmtDate(r.performed_on)+" · "+(typeNames[r.category]||"Diğer"),"work-record-meta"));
       header.append(heading,text("span",statusNames[r.status]||r.status,"work-status "+r.status));card.append(header,text("p",r.details,"work-details"));
+      const updates=outreachUpdates.filter(u=>u.report_id===r.id).sort((a,b)=>b.response_on.localeCompare(a.response_on)||b.created_at.localeCompare(a.created_at));
+      const latest=updates[0];
+      card.append(text("p","Sonuç: "+(outcomeNames[latest?.outcome||r.outcome]||"Tamamlandı"),"work-outcome"));
+      if(r.target_name)card.append(text("p",[r.target_name,r.contact_name,channels[r.contact_channel]].filter(Boolean).join(" · "),"work-record-meta"));
+      if(updates.length){const log=document.createElement("div");log.className="work-outreach-log";log.append(text("strong","Geri dönüş geçmişi","work-muted"));for(const u of updates){const entry=document.createElement("div");entry.className="work-outreach-entry";entry.append(text("strong",fmtDate(u.response_on)+" · "+outcomeNames[u.outcome],"work-outcome"),text("p",u.details));log.append(entry);}card.append(log);}
+      if(r.target_name&&r.author_id===viewer){
+        const outreach=document.createElement("div");outreach.className="work-outreach-log";
+        const updateForm=document.createElement("form");updateForm.className="work-reject";updateForm.hidden=true;
+        const dateLabel=text("label","Geri dönüş / takip tarihi"),dateInput=document.createElement("input");dateInput.type="date";dateInput.required=true;dateInput.value=today();dateInput.max=today();dateInput.min=r.performed_on;dateLabel.append(dateInput);
+        const resultLabel=text("label","Sonuç"),resultInput=document.createElement("select");for(const [k,v] of Object.entries(outcomeNames)){const option=document.createElement("option");option.value=k;option.textContent=v;resultInput.append(option);}resultInput.value="waiting";resultLabel.append(resultInput);
+        const noteLabel=text("label","Geri dönüş / iletişim detayı"),note=document.createElement("textarea");note.required=true;note.maxLength=3000;note.rows=2;noteLabel.append(note);
+        const save=text("button","Geri dönüşü kaydet","chat-button primary");save.type="submit";
+        updateForm.append(dateLabel,resultLabel,noteLabel,save,createButton("Vazgeç",()=>{updateForm.hidden=true;}));
+        updateForm.addEventListener("submit",async e=>{e.preventDefault();if(busy||!note.value.trim())return;save.disabled=true;toggleBusy(true);try{const {error}=await supabaseClient.from("oht_work_outreach_updates").insert({report_id:r.id,response_on:dateInput.value,outcome:resultInput.value,details:note.value.trim()});if(error)throw error;await load();notice("Geri dönüş geçmişine eklendi.");}catch{notice("Geri dönüş kaydedilemedi.");}finally{save.disabled=false;toggleBusy(false);}});
+        const buttons=document.createElement("div");buttons.className="work-actions";buttons.append(createButton("+ Geri dönüş ekle",()=>{updateForm.hidden=false;note.focus();}),createButton("Takip görevi oluştur",()=>window.dispatchEvent(new CustomEvent("oht-work-followup",{detail:{report:r,latest}}))));outreach.append(buttons,updateForm);card.append(outreach);
+      }
       const url=verifiedLink(r.evidence_url);
       if(url){const a=text("a","Kanıt bağlantısı · "+url.hostname,"work-evidence");a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";card.append(a);}
       if(r.status==="approved")card.append(text("p",r.reviewer_name?(r.reviewed_by===r.author_id?"Kendi onayı · yarışmaya puan eklenmedi.":"Onaylayan: "+r.reviewer_name+" · 1 puan"):"Onaylandı","work-muted"));
@@ -66,12 +85,14 @@
     notice("Çalışmalar yükleniyor…");
     try{
       const all=[];for(let offset=0;;offset+=300){
-        const {data,error}=await supabaseClient.from("oht_work_reports").select("id,author_id,author_name,performed_on,category,title,details,evidence_url,status,reviewed_by,reviewer_name,reviewed_at,review_note,created_at")
+        const {data,error}=await supabaseClient.from("oht_work_reports").select("id,author_id,author_name,performed_on,category,title,details,evidence_url,status,reviewed_by,reviewer_name,reviewed_at,review_note,created_at,target_name,contact_name,contact_channel,outcome")
           .gte("performed_on",start).lt("performed_on",end).order("performed_on",{ascending:false}).order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+299);
         if(error)throw error;if(token!==generation||view!=="work")return;all.push(...(data||[]));if(!data||data.length<300)break;
       }
       const {data,error}=await supabaseClient.rpc("oht_work_month_scores",{p_month:start});if(error)throw error;if(token!==generation||view!=="work")return;
-      rows=all;scores=data||[];renderScores();renderList();notice("");
+      const nextUpdates=[];
+      for(let pos=0;pos<all.length;pos+=100){const ids=all.slice(pos,pos+100).map(r=>r.id);for(let offset=0;;offset+=300){const {data:up,error:upError}=await supabaseClient.from("oht_work_outreach_updates").select("id,report_id,response_on,outcome,details,created_at").in("report_id",ids).order("id").range(offset,offset+299);if(upError)throw upError;if(token!==generation||view!=="work")return;nextUpdates.push(...(up||[]));if(!up||up.length<300)break;}}
+      rows=all;scores=data||[];outreachUpdates=nextUpdates;renderScores();renderList();notice("");
     }catch{if(token===generation){rows=[];scores=[];list.replaceChildren();$("work-empty").hidden=true;$("work-winner").textContent="Çalışmalar yüklenemedi";$("work-winner-detail").textContent="";$("work-my-points").textContent="Kendi puanın: —";$("work-team-points").textContent="Ekip puanı: —";notice("Çalışma günlüğü yüklenemedi. Bağlantını kontrol et ve menüden yeniden aç.");}}
   }
   function move(delta){
@@ -86,8 +107,11 @@
     editing=r?.id||null;form.hidden=false;$("work-form-title").textContent=editing?"Çalışma kaydını düzenle":"Tamamlanan çalışmayı kaydet";
     $("work-date").max=today();$("work-date").min="2020-01-01";$("work-date").value=r?.performed_on||today();
     $("work-category").value=r?.category||"organization";$("work-title").value=r?.title||"";$("work-details").value=r?.details||"";$("work-evidence").value=r?.evidence_url||"";
+    $("work-target").value=r?.target_name||"";$("work-contact").value=r?.contact_name||"";$("work-channel").value=r?.contact_channel||"";$("work-outcome").value=r?.outcome||"completed";syncOutreachFields();
     notice("");$("work-title").focus();
   }
+  function syncOutreachFields(){const required=$("work-category").value==="sponsorship";$("work-target").required=required;$("work-channel").required=required;}
+  $("work-category").addEventListener("change",syncOutreachFields);
   function closeForm(){form.hidden=true;form.reset();editing=null;}
   function toggleBusy(v){busy=v;for(const id of ["work-add","work-submit","work-cancel","work-prev","work-next"])$(id).disabled=v;if(!v)updateMonth();}
   form.addEventListener("submit",async event=>{
@@ -95,7 +119,9 @@
     const performed_on=$("work-date").value,category=$("work-category").value,title=$("work-title").value.trim(),details=$("work-details").value.trim(),raw=$("work-evidence").value.trim();
     const evidence=raw?verifiedLink(raw):null;
     if(!title||!details||!performed_on||performed_on>today()||performed_on<"2020-01-01"||!typeNames[category]||raw&&!evidence){notice("Tamamlanan işin tarihini, başlığını ve detaylarını yaz. Bağlantı ekliyorsan geçerli bir HTTPS adresi kullan.");return;}
-    const fields={performed_on,category,title,details,evidence_url:evidence?.href||null};toggleBusy(true);notice("Kaydediliyor…");
+    const target_name=$("work-target").value.trim()||null,contact_name=$("work-contact").value.trim()||null,contact_channel=$("work-channel").value||null,outcome=$("work-outcome").value;
+    if(category==="sponsorship"&&(!target_name||!contact_channel)){notice("Her sponsorluk çalışması için firma adını ve iletişim kanalını yaz.");return;}
+    const fields={performed_on,category,title,details,evidence_url:evidence?.href||null,target_name,contact_name,contact_channel,outcome};toggleBusy(true);notice("Kaydediliyor…");
     try{
       const table=supabaseClient.from("oht_work_reports");
       const r=editing?await table.update(fields).eq("id",editing).eq("author_id",viewer).eq("status","pending").select("id").single():await table.insert({...fields,author_name:viewerName}).select("id").single();
@@ -118,5 +144,6 @@
   for(const id of ["work-filter","work-type-filter"])$(id).addEventListener("change",renderList);
   $("work-search").addEventListener("input",renderList);
   window.addEventListener("oht-panel-view",event=>{view=event.detail.view;if(view==="work"&&viewer){updateMonth();void load();}else generation++;});
+  window.addEventListener("oht-work-report-changed",()=>{if(view==="work"&&viewer)void load();});
   window.ohtWorkInit=async(id,name)=>{if(viewer)return;viewer=id;viewerName=name;$("panel-work-button").hidden=false;updateMonth();try{const {data,error}=await supabaseClient.rpc("oht_work_can_review");reviewer=!error&&data===true;if(view==="work")void load();}catch{reviewer=false;}};
 })();
