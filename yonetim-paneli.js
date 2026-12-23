@@ -981,6 +981,7 @@ async function protectManagementPanel() {
     auditSection.classList.remove("visible");
   }
 
+  if (typeof window.ohtChatInit === "function") window.ohtChatInit(currentUser.id);
   await Promise.all([loadApplications(), loadManagementCalendar(), loadManagementNotes()]);
 }
 
