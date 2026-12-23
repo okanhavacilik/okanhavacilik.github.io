@@ -109,6 +109,14 @@ loginForm.addEventListener("submit", async event => {
       .eq("user_id", user.id)
       .maybeSingle();
 
+  if (!adminError && adminData && adminData.active === false) {
+    const {data:setup,error:setupError}=await supabaseClient.functions.invoke("oht-board-onboarding",{body:{action:"status"}});
+    if (!setupError && setup?.pending === true) {
+      window.location.href = "ilk-giris.html?v=20261224-03";
+      return;
+    }
+  }
+
   if (
     adminError ||
     !adminData ||
@@ -158,5 +166,5 @@ loginForm.addEventListener("submit", async event => {
     "#72f4a1"
   );
 
-  window.location.href = "yonetim-paneli.html?v=20261224-02";
+  window.location.href = "yonetim-paneli.html?v=20261224-03";
 });

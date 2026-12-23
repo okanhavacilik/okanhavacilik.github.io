@@ -1,0 +1,9 @@
+(() => {
+"use strict";
+const $=id=>document.getElementById(id),form=$("setup-form"),msg=$("setup-feedback");
+const say=(text,error=false)=>{msg.textContent=text;msg.classList.toggle("error",error);};
+let eligible=false,busy=false;
+(async()=>{try{const {data,error}=await supabaseClient.functions.invoke("oht-board-onboarding",{body:{action:"status"}});if(error||data?.pending!==true){say("Bu hesap için ilk giriş kurulumu yok veya oturum süresi doldu. Yönetici girişine dön.",true);return;}eligible=true;form.hidden=false;say("En az 12 karakterli ve geçici şifrenden farklı bir şifre seç.");}catch{say("Hesap kontrol edilemedi. Yeniden giriş yap.",true);}})();
+$("setup-reveal").onchange=()=>{$("setup-pw").type=$("setup-confirm").type=$("setup-reveal").checked?"text":"password";};
+form.onsubmit=async e=>{e.preventDefault();if(!eligible||busy)return;const password=$("setup-pw").value;if(password.length<12||password.length>72||password.toLowerCase().startsWith("oht2016.2026.")||password!==$("setup-confirm").value){say("Şifreler eşleşmeli, 12–72 karakterli ve geçici şifre biçiminden farklı olmalı.",true);return;}busy=true;$("setup-save").disabled=true;try{const {data,error}=await supabaseClient.functions.invoke("oht-board-onboarding",{body:{action:"activate",password}});if(error||data?.activated!==true)throw Error("Activation failed");$("setup-pw").value="";$("setup-confirm").value="";form.hidden=true;eligible=false;say("Hesabın etkinleştirildi. Yeni şifrenle yeniden giriş yap.");await supabaseClient.auth.signOut({scope:"global"});}catch{say("Hesap etkinleştirilemedi. Gerekirse yeniden giriş yapıp tekrar dene.",true);}finally{busy=false;$("setup-save").disabled=false;}};
+})();
