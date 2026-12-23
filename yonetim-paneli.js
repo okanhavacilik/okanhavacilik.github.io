@@ -52,6 +52,7 @@ const rejectedCount =
 let applications = [];
 let currentUser = null;
 let currentAdmin = null;
+let canReviewApplications = false;
 
 let activeTypeFilter = "tumu";
 let activeStatusFilter = "tumu";
@@ -418,6 +419,7 @@ async function createActivityLog(
 }
 
 async function loadApplications() {
+  if (!canReviewApplications) return;
   applicationList.innerHTML = `
     <p class="empty-message">
       Başvurular yükleniyor...
@@ -459,6 +461,7 @@ async function updateApplicationStatus(
   newStatus,
   clickedButton
 ) {
+  if (!canReviewApplications) return;
   const selectedApplication =
     applications.find(application => {
       return (
@@ -923,6 +926,37 @@ window.ohtCalendarNotes={
   }
 };
 
+async function renderManagementProfile(adminData) {
+  const position = document.getElementById("profile-position");
+  const avatar = document.getElementById("profile-photo");
+  const initials = document.getElementById("profile-initials");
+  const archiveButton = document.getElementById("panel-archive-button");
+  let profile = null;
+  try {
+    const { data, error } = await supabaseClient.rpc("oht_get_panel_profile");
+    if (error) throw error;
+    profile = Array.isArray(data) && data.length === 1 ? data[0] : null;
+  } catch (error) {
+    console.error("Profil bilgileri alınamadı:", error);
+  }
+  const name = profile?.full_name || adminData.display_name || "Yönetici";
+  adminName.textContent = name;
+  position.textContent = profile?.position_title || "Yönetim Kurulu Üyesi";
+  adminRole.textContent = profile?.profile_badge || "";
+  adminRole.hidden = !profile?.profile_badge;
+  canReviewApplications = profile?.can_review_applications === true;
+  archiveButton.hidden = !canReviewApplications;
+  initials.textContent = name.trim().split(/\s+/).slice(0,2).map(part => part.charAt(0).toLocaleUpperCase("tr-TR")).join("") || "OHT";
+  avatar.hidden = true;
+  initials.hidden = false;
+  avatar.removeAttribute("src");
+  if (typeof profile?.photo_path === "string" && /^assets\/team\/[a-z0-9-]+\.webp$/.test(profile.photo_path)) {
+    avatar.onload = () => { avatar.hidden = false; initials.hidden = true; };
+    avatar.onerror = () => { avatar.hidden = true; initials.hidden = false; };
+    avatar.src = profile.photo_path;
+  }
+}
+
 async function protectManagementPanel() {
   const { data, error } =
     await supabaseClient.auth.getUser();
@@ -968,11 +1002,7 @@ async function protectManagementPanel() {
   currentUser = user;
   currentAdmin = adminData;
 
-  adminName.textContent =
-    adminData.display_name;
-
-  adminRole.textContent =
-    getRoleText(adminData.role);
+  await renderManagementProfile(adminData);
 
   if (adminData.role === "owner") {
     auditButton.hidden = false;

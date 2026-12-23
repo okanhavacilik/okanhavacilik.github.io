@@ -569,8 +569,8 @@
     .panel-overview { max-width: 960px; margin: 0 auto; }
     .panel-overview .panel-view-title { margin-bottom: 18px; }
     .profile-card { display: flex; align-items: center; gap: 20px; padding: 24px; margin-bottom: 24px; border: 1px solid rgba(114,210,244,.24); border-radius: 20px; background: linear-gradient(120deg,rgba(12,49,93,.76),rgba(7,24,45,.88)); }
-    .profile-avatar { width: 84px; height: 84px; flex: 0 0 84px; border: 2px solid rgba(114,210,244,.55); border-radius: 50%; display:grid; place-items:center; overflow:hidden; background:#123853; color:#9eeaff; font-size:28px; font-weight:700; }
-    .profile-avatar img { width:100%;height:100%;object-fit:cover; }
+    .profile-avatar { position:relative; width: 84px; height: 84px; flex: 0 0 84px; border: 2px solid rgba(114,210,244,.55); border-radius: 50%; display:grid; place-items:center; overflow:hidden; background:#123853; color:#9eeaff; font-size:28px; font-weight:700; }
+    .profile-avatar img { position:absolute; width:221.63265%; max-width:none; height:auto; left:-60.81633%; top:-91.83673%; display:block; }
     .profile-info { min-width:0; display:grid;gap:7px; }
     .profile-info strong { font-size:clamp(20px,4vw,27px); overflow-wrap:anywhere; }
     .profile-position { color:#8fdef8; font-size:15px; line-height:1.4; overflow-wrap:anywhere; }
@@ -763,7 +763,7 @@
     <nav class="panel-menu-nav" aria-label="Yönetim bölümleri">
       <button type="button" class="panel-menu-item current" id="panel-home-button"
               aria-current="page">Ana Panel</button>
-      <button type="button" class="panel-menu-item" id="panel-archive-button">
+      <button type="button" class="panel-menu-item" id="panel-archive-button" hidden>
         Geçmiş Başvurular<span aria-hidden="true">›</span>
       </button>
       <button type="button" class="panel-menu-item" id="panel-work-button" hidden>Çalışma Günlüğü<span aria-hidden="true">›</span></button>
@@ -798,7 +798,7 @@
         <div class="profile-info">
           <strong id="admin-name">Yönetici</strong>
           <p class="profile-position" id="profile-position">Yönetim Kurulu</p>
-          <span class="profile-permission" id="admin-role">Yetki kontrol ediliyor...</span>
+          <span class="profile-permission" id="admin-role" hidden></span>
         </div>
       </div>
       <section class="chat-home-notice" id="chat-home-notice" aria-labelledby="chat-home-summary" hidden>
@@ -1211,7 +1211,7 @@
       }
 
       function showView(view) {
-        if ((view === "audit" && auditButton.hidden) || (view === "chat" && chatButton.hidden) || (view === "chatAudit" && chatAuditButton.hidden) || (view === "work" && workButton.hidden)) return;
+        if ((view === "archive" && archiveButton.hidden) || (view === "audit" && auditButton.hidden) || (view === "chat" && chatButton.hidden) || (view === "chatAudit" && chatAuditButton.hidden) || (view === "work" && workButton.hidden)) return;
         work.hidden = view !== "work";
         chat.hidden = view !== "chat";
         chatAudit.hidden = view !== "chatAudit";
@@ -1275,31 +1275,6 @@
     (() => {
       "use strict";
       const byId = id => document.getElementById(id);
-      // Cosmetic profile labels; permissions still come exclusively from the existing admin authorization.
-      const profiles = {
-        "Sema Nur": { position: "Sosyal Medya Yöneticisi", photo: "" },
-        "Miray Arslan": { position: "Topluluk Başkanı", photo: "" }
-      };
-      const name = byId("admin-name");
-      const avatar = byId("profile-photo");
-      const initials = byId("profile-initials");
-      function renderProfile() {
-        const displayName = name.textContent.trim();
-        const profile = Object.prototype.hasOwnProperty.call(profiles, displayName) ? profiles[displayName] : null;
-        byId("profile-position").textContent = profile?.position || "Yönetim Kurulu Üyesi";
-        initials.textContent = displayName === "Yönetici" ? "OHT" : displayName.split(/\s+/).slice(0,2).map(part => part.charAt(0).toLocaleUpperCase("tr-TR")).join("");
-        avatar.hidden = true;
-        initials.hidden = false;
-        avatar.removeAttribute("src");
-        if (profile?.photo) {
-          avatar.onload = () => { avatar.hidden = false; initials.hidden = true; };
-          avatar.onerror = () => { avatar.hidden = true; initials.hidden = false; };
-          avatar.src = profile.photo;
-        }
-      }
-      new MutationObserver(renderProfile).observe(name,{childList:true,subtree:true,characterData:true});
-      renderProfile();
-
       const dayMs = 86400000;
       const pad = value => String(value).padStart(2,"0");
       const key = (year,month,day) => year+"-"+pad(month+1)+"-"+pad(day);
@@ -1564,7 +1539,7 @@
   <script src="yonetim-mesajlar.js?v=20261223-11"></script>
   <script src="yonetim-calismalar.js?v=20261223-10"></script>
   <script src="yonetim-gorevler.js?v=20261223-10"></script>
-  <script src="yonetim-paneli.js?v=20261223-10"></script>
+  <script src="yonetim-paneli.js?v=20261223-12"></script>
 
 </body>
 </html>
