@@ -158,5 +158,5 @@ loginForm.addEventListener("submit", async event => {
     "#72f4a1"
   );
 
-  window.location.href = "yonetim-paneli.html";
+  window.location.href = "yonetim-paneli.html?v=20261223-4";
 });
