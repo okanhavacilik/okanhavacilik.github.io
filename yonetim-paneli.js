@@ -869,6 +869,20 @@ logoutButton.addEventListener(
   }
 );
 
+async function loadManagementCalendar() {
+  try {
+    const { data, error } = await supabaseClient
+      .from("oht_calendar_events")
+      .select("id,title,start_date,end_date,status,notes")
+      .order("start_date", { ascending: true, nullsFirst: false });
+    if (error) throw error;
+    window.dispatchEvent(new CustomEvent("oht-calendar-loaded", { detail: { rows: data || [] } }));
+  } catch (error) {
+    console.error("Yönetim takvimi yüklenemedi:", error.message || error);
+    window.dispatchEvent(new CustomEvent("oht-calendar-loaded", { detail: { error: true } }));
+  }
+}
+
 async function protectManagementPanel() {
   const { data, error } =
     await supabaseClient.auth.getUser();
@@ -927,7 +941,7 @@ async function protectManagementPanel() {
     auditSection.classList.remove("visible");
   }
 
-  await loadApplications();
+  await Promise.all([loadApplications(), loadManagementCalendar()]);
 }
 
 protectManagementPanel();
