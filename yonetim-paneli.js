@@ -883,6 +883,46 @@ async function loadManagementCalendar() {
   }
 }
 
+async function loadManagementNotes() {
+  try {
+    const rows=[];
+    const pageSize=500;
+    for(let offset=0;;offset+=pageSize){
+      const {data,error}=await supabaseClient.from("oht_calendar_notes")
+        .select("id,author_id,author_name,note_date,title,body,visibility,category,status,created_at")
+        .order("note_date",{ascending:true}).order("id",{ascending:true})
+        .range(offset,offset+pageSize-1);
+      if(error)throw error;
+      rows.push(...(data||[]));
+      if(!data||data.length<pageSize)break;
+    }
+    window.dispatchEvent(new CustomEvent("oht-notes-loaded",{detail:{rows,viewerId:currentUser.id}}));
+    return true;
+  } catch {
+    window.dispatchEvent(new CustomEvent("oht-notes-loaded",{detail:{error:true}}));
+    return false;
+  }
+}
+function requireCalendarSession(){
+  if(!currentUser||!currentAdmin||currentAdmin.active!==true)throw new Error("Calendar authorization required");
+}
+window.ohtCalendarNotes={
+  async save(fields,id){
+    requireCalendarSession();
+    const payload={title:fields.title,body:fields.body,note_date:fields.note_date,category:fields.category,status:fields.status,visibility:fields.visibility};
+    const table=supabaseClient.from("oht_calendar_notes");
+    const result=id?await table.update(payload).eq("id",id).eq("author_id",currentUser.id).select("id").single():await table.insert({...payload,author_name:currentAdmin.display_name}).select("id").single();
+    if(result.error)throw result.error;
+    return await loadManagementNotes();
+  },
+  async remove(id){
+    requireCalendarSession();
+    const {error}=await supabaseClient.from("oht_calendar_notes").delete().eq("id",id).eq("author_id",currentUser.id).select("id").single();
+    if(error)throw error;
+    return await loadManagementNotes();
+  }
+};
+
 async function protectManagementPanel() {
   const { data, error } =
     await supabaseClient.auth.getUser();
@@ -941,7 +981,7 @@ async function protectManagementPanel() {
     auditSection.classList.remove("visible");
   }
 
-  await Promise.all([loadApplications(), loadManagementCalendar()]);
+  await Promise.all([loadApplications(), loadManagementCalendar(), loadManagementNotes()]);
 }
 
 protectManagementPanel();
