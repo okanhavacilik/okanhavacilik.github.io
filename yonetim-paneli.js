@@ -946,6 +946,8 @@ async function renderManagementProfile(adminData) {
   adminRole.hidden = !profile?.profile_badge;
   canReviewApplications = profile?.can_review_applications === true;
   archiveButton.hidden = !canReviewApplications;
+  const memberAdminButton = document.getElementById("member-admin-button");
+  if (memberAdminButton) { memberAdminButton.hidden = !canReviewApplications; memberAdminButton.onclick = () => { location.href = "uye-icerik-yonetim.html?v=20261224-01"; }; }
   initials.textContent = name.trim().split(/\s+/).slice(0,2).map(part => part.charAt(0).toLocaleUpperCase("tr-TR")).join("") || "OHT";
   avatar.hidden = true;
   initials.hidden = false;
