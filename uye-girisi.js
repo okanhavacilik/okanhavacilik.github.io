@@ -3,7 +3,7 @@ const form=$("auth-form");
 const modes={
  login:["Hoş geldin","Üye hesabınla devam et. Üyelik ücretsizdir.","Giriş yap"],
  register:["OHT hesabını oluştur","Kendi e-postanı ve en az 8 karakterli şifreni kullan.","Ücretsiz hesap oluştur"],
- verify:["E-posta adresini doğrula","En son gelen OHT e-postasındaki 6 haneli kodu gir. E-postada doğrulama bağlantısı varsa onu da kullanabilirsin.","Kodu doğrula"],
+ verify:["E-posta adresini doğrula","En son gelen OHT e-postasındaki 8 haneli kodu gir. E-postada doğrulama bağlantısı varsa onu da kullanabilirsin.","Kodu doğrula"],
  forgot:["Şifreni sıfırla","Sıfırlama bağlantısını e-postana gönderelim.","Sıfırlama bağlantısı gönder"],
  reset:["Yeni şifreni oluştur","Yeni şifren en az 8 karakter olmalı.","Yeni şifreyi kaydet"]
 };
@@ -52,7 +52,7 @@ document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(!busy)chan
 $("forgot").onclick=()=>{if(!busy)changeMode("forgot")};
 $("verify").onclick=()=>{if(!busy)showVerification("E-posta adresini yaz. Kodun yoksa yeni doğrulama kodu iste.")};
 $("back-login").onclick=async()=>{if(busy)return;if(mode==="reset")await memberClient.auth.signOut({scope:"local"});changeMode("login")};
-$("otp").addEventListener("input",()=>{$("otp").value=$("otp").value.replace(/\D/g,"").slice(0,6)});
+$("otp").addEventListener("input",()=>{$("otp").value=$("otp").value.replace(/\D/g,"").slice(0,8)});
 $("resend").onclick=async()=>{
  if(busy||mode!=="verify"||!$("email").reportValidity())return;
  loading(true);$("otp").value="";setStatus("auth-status","İşlem yapılıyor…");
@@ -76,7 +76,7 @@ form.addEventListener("submit",async e=>{
    else showVerification("Hesabın doğrulama bekliyorsa e-posta gönderildi. En son gelen kodu kullan veya doğrulama bağlantısına tıkla.");
   }else if(mode==="verify"){
    const token=$("otp").value.trim();
-   if(!/^\d{6}$/.test(token)){setStatus("auth-status","6 haneli kodu eksiksiz yaz.",true);return}
+   if(!/^\d{8}$/.test(token)){setStatus("auth-status","8 haneli kodu eksiksiz yaz.",true);return}
    const {data,error}=await memberClient.auth.verifyOtp({email,token,type:"email"});
    if(error)throw error;
    if(!data.user||!data.session){changeMode("login");setStatus("auth-status","E-postan doğrulandı. Şifrenle giriş yap.");return}
