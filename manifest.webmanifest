@@ -1,0 +1,16 @@
+{
+  "name": "Okan Havacılık Topluluğu",
+  "short_name": "OHT",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d2031",
+  "theme_color": "#0d2031",
+  "icons": [
+    {
+      "src": "OHT.LOGO.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}

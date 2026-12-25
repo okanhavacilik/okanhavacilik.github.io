@@ -865,6 +865,7 @@ logoutButton.addEventListener(
       "management_panel"
     );
 
+    await window.ohtNotificationsLogout?.();
     await supabaseClient.auth.signOut();
 
     window.location.href =
@@ -1016,7 +1017,8 @@ async function protectManagementPanel() {
   if (typeof window.ohtChatInit === "function") window.ohtChatInit(currentUser.id);
   if (typeof window.ohtWorkInit === "function") window.ohtWorkInit(currentUser.id,currentAdmin.display_name);
   if (typeof window.ohtTaskInit === "function") window.ohtTaskInit(currentUser.id,currentAdmin.display_name);
-  if (typeof window.ohtCorporateInit === "function") void window.ohtCorporateInit(currentUser.id);
+  if (typeof window.ohtCorporateInit === "function") await window.ohtCorporateInit(currentUser.id);
+  if (typeof window.ohtNotificationsInit === "function") void window.ohtNotificationsInit(supabaseClient,"board",currentUser.id);
   if (canReviewApplications && typeof window.ohtAccountSupportInit === "function") void window.ohtAccountSupportInit();
   await Promise.all([loadApplications(), loadManagementCalendar(), loadManagementNotes()]);
 }
