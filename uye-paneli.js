@@ -28,8 +28,10 @@ const box=el("div",null,"ticket-pass");box.append(el("strong",title+" · "+perso
 if(!ticketUuid(token)){box.append(el("p","Bilet hazırlanıyor. Biraz sonra yenile.","small"));root.append(box);return}
 const content=el("div",null,"ticket-qr-content"),qr=el("div",null,"ticket-qr"),data="OHT1:"+token;
 try{if(typeof QRCode!=="function")throw Error();new QRCode(qr,{text:data,width:192,height:192,colorDark:"#102534",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch{qr.textContent="QR görüntüsü açılamadı. Giriş kodunu görevliye göster."}
-const manual=el("details",null,"ticket-code-details");manual.append(el("summary","Giriş kodu / kopyala"),el("p",data,"ticket-code"),button("Kodu kopyala",()=>copyText(data)));
-content.append(qr,el("p","Etkinlik girişinde görevliye göster.","small"),manual);box.append(content);root.append(box)}
+const short=token.replace(/-/g,"").slice(0,12).toUpperCase().match(/.{4}/g).join("-");
+const quick=el("div",null,"ticket-short-code");quick.append(el("span","Bilet giriş kodu","small"),el("strong",short),button("Kopyala",()=>copyText(short)));
+const manual=el("details",null,"ticket-code-details");manual.append(el("summary","Uzun giriş kodu (alternatif)"),el("p",data,"ticket-code"),button("Kodu kopyala",()=>copyText(data)));
+content.append(qr,el("p","Etkinlik girişinde görevliye göster.","small"),quick,manual);box.append(content);root.append(box)}
 function focusEvent(id){requestAnimationFrame(()=>{const c=[...document.querySelectorAll("[data-oht-event]")].find(e=>e.dataset.ohtEvent===id);if(c)c.scrollIntoView({behavior:"smooth",block:"start"})})}
 async function refreshEvent(id){await refresh();focusEvent(id)}
 function registrationCard(c,p,onCancel){const form=el("form",null,"ticket-form");const name=el("input");name.value=profile.full_name||"";name.required=true;name.minLength=2;name.maxLength=100;name.autocomplete="name";form.append(labeled("Adın ve soyadın",name));const paid=Number(p.event_fee)>0;const quantity=el("select");const single=el("option",paid?"1 kişi · "+feeText(p.event_fee):"1 kişi · ücretsiz");single.value="1";quantity.append(single);if(paid&&p.pair_fee!=null){const o=el("option","2 kişi · "+feeText(p.pair_fee));o.value="2";o.disabled=p.capacity!=null&&p.capacity-p.reserved_count<2;quantity.append(o);form.append(labeled("Bilet paketi",quantity))}const guest=el("input");guest.minLength=2;guest.maxLength=100;guest.placeholder="İkinci kişinin adı ve soyadı";const guestLabel=labeled("İkinci katılımcı",guest);guestLabel.hidden=true;form.append(guestLabel);
@@ -52,7 +54,7 @@ const f=el("form",null,"ticket-form"),i=el("input");i.required=true;i.maxLength=
 }
 function eventCard(p){
 const c=postCard(p);c.classList.add("ticket-event-card");c.dataset.ohtEvent=p.id;const r=reservations.find(x=>x.post_id===p.id),past=p.event_on<today(),paid=Number(p.event_fee)>0;
-const badges=el("div",null,"ticket-event-badges");badges.append(el("span",date(p.event_on)+(p.event_time?" · "+p.event_time.slice(0,5):""),"pill"),el("span",paid?feeText(p.event_fee)+" / kişi":"Ücretsiz","pill"));if(p.event_mode)badges.append(el("span",mode(p),"pill"));c.prepend(badges);
+const badges=el("div",null,"ticket-event-badges");badges.append(el("span",date(p.event_on)+(p.event_time?" · "+p.event_time.slice(0,5):""),"pill"),el("span",paid?feeText(p.event_fee)+" / kişi":"Ücretsiz","pill"));if(p.event_mode)badges.append(el("span",mode(p),"pill"));if(p.event_code)badges.append(el("span","Etkinlik kodu: "+p.event_code,"pill"));c.prepend(badges);
 if(!past){const timer=el("div",countdown(p),"countdown");timer.dataset.countdown=p.id;c.append(timer)}
 if(p.capacity)c.append(el("p",String(p.reserved_count)+" / "+p.capacity+" kayıt","small"));
 if(r){
