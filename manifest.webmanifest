@@ -1,12 +1,12 @@
 {
-  "name": "Okan Havacılık Topluluğu",
-  "short_name": "OHT",
+  "name": "FlightOHT — Okan Havacılık Topluluğu",
+  "short_name": "FlightOHT",
   "id": "/index.html",
   "start_url": "/oht-app.html",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f4f7fa",
-  "theme_color": "#0d2031",
+  "background_color": "#10111b",
+  "theme_color": "#10111b",
   "lang": "tr",
   "icons": [
     {
