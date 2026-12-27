@@ -1,0 +1,49 @@
+:root{--oht-app-navy:#0c2639;--oht-app-teal:#08758d;--oht-app-line:#dce6eb;--oht-app-bg:#f4f7fa}
+.oht-launcher{margin:0;background:var(--oht-app-bg);color:var(--oht-app-navy);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;min-height:100dvh}
+.oht-launcher *{box-sizing:border-box}
+.launch-shell{width:min(100%,540px);margin:0 auto;padding:calc(22px + env(safe-area-inset-top,0px)) 20px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;min-height:100dvh}
+.launch-header{display:flex;align-items:center;gap:13px;margin-bottom:27px}
+.launch-header img{width:60px;height:60px;border-radius:16px;border:1px solid #dce5eb;box-shadow:0 4px 15px #1437470e}
+.launch-brand{display:flex;flex-direction:column;line-height:1.1;letter-spacing:.08em;font-weight:750}
+.launch-brand strong{font-size:24px;letter-spacing:.15em}
+.launch-brand span{font-size:11px;margin-top:5px}
+.launch-hero{background:linear-gradient(145deg,#0d2b40,#0b657e);border-radius:24px;position:relative;overflow:hidden;color:#fff;padding:29px 24px 32px;box-shadow:0 12px 28px #082a441b}
+.flight-mark{position:absolute;inset:0;pointer-events:none;display:flex;justify-content:flex-end;align-items:flex-end}
+.flight-mark svg{width:100%;height:100%;object-fit:cover}
+.launch-hero-content{position:relative}
+.launch-kicker{font-size:10.5px;letter-spacing:.15em;font-weight:750;color:#bcebf3;margin:0 0 18px}
+.launch-hero h1{font-size:clamp(29px,7.6vw,38px);line-height:1.12;letter-spacing:-.035em;font-weight:760;margin:0 0 13px;max-width:330px}
+.launch-hero-content>p:last-child{font-size:15px;color:#e1f1f5;max-width:310px;margin:0;line-height:1.6}
+.launch-access{display:grid;gap:12px;margin-top:23px}
+.launch-link{min-height:98px;display:grid;grid-template-columns:47px 1fr 20px;align-items:center;gap:13px;padding:17px 15px;background:white;color:var(--oht-app-navy);text-decoration:none;border:1px solid #dce6eb;border-radius:18px;box-shadow:0 6px 20px #12354b07;transition:transform .15s ease,border-color .15s ease}
+.launch-link:active{transform:scale(.985)}
+.launch-member{border-color:#9dcbd4}
+.launch-link strong{font-size:17px;font-weight:730;display:block;letter-spacing:-.01em}
+.launch-link small{font-size:12.6px;line-height:1.35;color:#546c7b;display:block;margin-top:4px}
+.launch-icon{width:47px;height:47px;display:grid;place-items:center;background:#e1f1f4;color:#066c85;border-radius:14px}
+.launch-board .launch-icon{background:#e9eff5;color:#143c5d}
+.launch-icon svg{width:24px;height:24px}
+.launch-arrow{color:#6b8b99;display:grid;place-items:center}.launch-arrow svg{width:19px;height:19px}
+.launch-footer{margin-top:auto;padding-top:35px;text-align:center;color:#607481;font-size:12px}
+.launch-footer a{display:inline-flex;align-items:center;gap:5px;color:#17677d;font-weight:650;text-decoration:none;font-size:13px}
+.launch-footer a svg{width:15px;height:15px}
+.launch-footer p{margin:11px 0 0}
+.launch-link:focus-visible,.launch-footer a:focus-visible{outline:3px solid #2b9abe;outline-offset:4px}
+@media(min-width:760px){.launch-shell{min-height:720px;padding-top:50px;padding-bottom:36px}.launch-hero{padding:36px 29px 39px}.launch-header{margin-bottom:32px}}
+/* App-only mobile navigation. The normal website's menus are left untouched. */
+.oht-app-bottom{display:none}
+@media(max-width:760px){
+body.oht-app-nav-ready{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+.oht-app-mode .oht-app-bottom:not([hidden]){position:fixed;display:flex;align-items:stretch;justify-content:space-around;gap:2px;left:0;right:0;bottom:0;z-index:90;box-sizing:border-box;background:#fff;border-top:1px solid #d7e4e9;box-shadow:0 -4px 20px #15374710;padding:7px 4px calc(7px + env(safe-area-inset-bottom,0px));min-height:64px}
+.oht-app-bottom button{appearance:none;border:0;border-radius:10px;background:transparent;flex:1;min-width:0;min-height:48px;padding:5px 2px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#5b707c;font:600 10.5px/1.2 system-ui,-apple-system,sans-serif;box-shadow:none;white-space:normal}
+.oht-app-bottom button[hidden]{display:none!important}
+.oht-app-bottom button svg{width:22px;height:22px;flex:none}
+.oht-app-bottom button[aria-current=page]{color:#076b85;background:#e5f2f5}
+.oht-app-bottom button:focus-visible{outline:2px solid #2b9abe;outline-offset:-2px}
+.oht-app-mode.oht-app-board .oht-app-bottom{background:#0c2438;border-color:#355369;box-shadow:0 -4px 20px #0004}
+.oht-app-mode.oht-app-board .oht-app-bottom button{color:#b4c9d8}
+.oht-app-mode.oht-app-board .oht-app-bottom button[aria-current=page]{background:#153a51;color:#9de5f6}
+.oht-app-mode .panel-menu-account .app-return-link{display:block;text-decoration:none;color:#abd8ec;margin:10px 0;padding:10px 8px}
+.oht-app-mode #sidebar .app-return-link{display:block;padding:11px 8px;color:#15687c;text-decoration:none;font-weight:650}
+}
+@media print{.oht-app-bottom,.app-return-link{display:none!important}body.oht-app-nav-ready{padding-bottom:0}}
