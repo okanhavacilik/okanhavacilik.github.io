@@ -19,8 +19,8 @@ window.ohtFlightPassport=function(root,{profile,reservations,posts,attempts,stam
  const entries=eventItems(reservations,posts,stamps),pages=Math.max(1,Math.ceil(entries.length/PAGE_SIZE)),last=pages+1;
  page=Math.max(0,Math.min(page,last));
  const section=el("section","flight-passport"),top=el("div","fp-heading");
- top.append(el("div","fp-kicker","FlightOHT"),el("h1",null,"Havacılık Pasaportum"));
- const summary=el("div","fp-summary");summary.append(el("span","fp-count",String(entries.length)),el("span",null,"onaylı etkinlik damgası"));top.append(summary);
+ top.append(el("h1",null,"Havacılık Pasaportum"));
+ const summary=el("div","fp-summary");summary.append(el("span","fp-count",String(entries.length)),el("span",null,"damga"));top.append(summary);
  const book=el("div","fp-book");book.setAttribute("aria-label","Dijital havacılık pasaportu");
  const sheetList=[],assets=new Map(),openAssetImages=new Map();
  const detail=el("dialog","fp-detail");detail.setAttribute("aria-labelledby","fp-detail-title");
@@ -61,7 +61,7 @@ window.ohtFlightPassport=function(root,{profile,reservations,posts,attempts,stam
   const grid=el("div","fp-stamp-grid");grid.setAttribute("aria-label","On damga yeri");
   for(let i=0;i<PAGE_SIZE;i++){
    const ev=slice[i];
-   if(!ev){const empty=el("div","fp-stamp-slot fp-empty-slot");empty.setAttribute("aria-label","Boş damga yeri");empty.append(el("span",null,"＋"));grid.append(empty);continue}
+   if(!ev){const empty=el("div","fp-stamp-slot fp-empty-slot");empty.setAttribute("aria-label","Boş damga yeri");empty.append(el("span",null,"·"));grid.append(empty);continue}
    const stamp=btn("","fp-stamp-slot fp-ink-stamp",()=>showDetail(ev));
    const code=hash(ev.id)%5;stamp.dataset.ink=String(code);stamp.classList.toggle("fp-round-stamp",code===1||code===3);
    stamp.setAttribute("aria-label",ev.title+", "+fmt(ev.date)+", onaylı katılım. Detayları aç.");
@@ -78,7 +78,7 @@ window.ohtFlightPassport=function(root,{profile,reservations,posts,attempts,stam
  function update(animate=0){
   for(let j=0;j<sheetList.length;j++){const sheet=sheetList[j];sheet.hidden=j!==page;sheet.classList.remove("fp-flip-next","fp-flip-prev");if(j===page&&animate)sheet.classList.add(animate>0?"fp-flip-next":"fp-flip-prev")}
   prev.disabled=page===0;next.disabled=page===last;
-  position.textContent=page===0?"Kapak":page===1?"Üye bilgileri · 1 / "+last:"Damgalar · "+(page-1)+" / "+pages;
+  position.textContent=page===0?"Kapak":page===1?"Üye bilgileri":"Damgalar · "+(page-1)+" / "+pages;
  }
  function go(n){const dest=Math.max(0,Math.min(last,n));if(dest===page)return;const dir=dest-page;page=dest;update(dir)}
  let touch=null;
@@ -86,7 +86,7 @@ window.ohtFlightPassport=function(root,{profile,reservations,posts,attempts,stam
  book.addEventListener("touchend",e=>{if(!touch||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)go(page+(dx<0?1:-1))},{passive:true});
  book.addEventListener("touchcancel",()=>{touch=null},{passive:true});
  book.tabIndex=0;book.addEventListener("keydown",e=>{if(e.target!==book)return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();go(page+(e.key==="ArrowRight"?1:-1))}});
- section.append(top,book,controls,tools,detail);root.append(section);update();
+ section.append(top,controls,book,tools,detail);root.append(section);update();
  const paths=[...openAssetImages.keys()];
  if(paths.length)client.storage.from("oht-passport-stamps").createSignedUrls(paths,3600).then(({data,error})=>{if(error||!Array.isArray(data))return;for(const row of data){if(row.error||!row.signedUrl||!openAssetImages.has(row.path))continue;assets.set(row.path,row.signedUrl);for(const img of openAssetImages.get(row.path))if(img.isConnected)img.src=row.signedUrl}}).catch(()=>{});
 };
