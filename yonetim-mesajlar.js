@@ -7,9 +7,11 @@
   const initials=name=>name.trim().split(/\s+/).slice(0,2).map(x=>x[0].toLocaleUpperCase("tr-TR")).join("");
   const text=(tag,value,cls)=>{const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;return el;};
   let viewer=null, directory=[], peer=null, view="home", limit=100, pending=false, loading=false, generation=0, signature="", auditAllowed=false, scheduleMode=false, auditBusy=false, auditGeneration=0;
+  const GROUP={user_id:"oht-general-group",display_name:"Genel Grup"};
+  const isGroup=id=>id===GROUP.user_id;
   const drafts=new Map();
   let unreadBySender=new Map(), unreadGeneration=0, unreadSignature="";
-  const readingIds=new Set();
+  const readingIds=new Set(), groupReadIds=new Set();
   const unreadLabel=count=>count>99?"99+":String(count);
   function paintUnreadBadge(id,total){
     const badge=$(id);badge.hidden=!total;badge.textContent=total?unreadLabel(total):"";
@@ -38,7 +40,7 @@
     if(!viewer||document.hidden)return;
     const token=++unreadGeneration;
     try {
-      const {data,error}=await supabaseClient.rpc("oht_chat_unread_counts");
+      const [{data,error},groupResult]=await Promise.all([supabaseClient.rpc("oht_chat_unread_counts"),supabaseClient.from("oht_notifications").select("id",{count:"exact",head:true}).eq("user_id",viewer).eq("audience","board").eq("kind","group-chat").is("read_at",null).lte("available_at",new Date().toISOString())]);
       if(error)throw error;
       if(token!==unreadGeneration)return;
       const next=new Map();
@@ -46,18 +48,24 @@
         const count=Number(row.unread_count);
         if(Number.isSafeInteger(count)&&count>0)next.set(row.sender_id,{user_id:row.sender_id,display_name:row.sender_name||"Ekip üyesi",count});
       }
+      const groupCount=groupResult.error?unreadBySender.get(GROUP.user_id)?.count||0:Number(groupResult.count||0);
+      if(groupCount>0)next.set(GROUP.user_id,{...GROUP,count:groupCount});
       renderUnread(next);
     } catch(error) { console.warn("Mesaj bildirimleri yenilenemedi:",error.message||error); }
   }
   async function markRenderedRead(rows,token,other){
     if(document.hidden||view!=="chat"||token!==generation||peer?.user_id!==other||!$("panel-menu").hidden)return;
-    const ids=rows.filter(m=>m.recipient_id===viewer&&m.sender_id===other&&!m.read_at&&!readingIds.has(m.id)).map(m=>m.id);
+    const group=isGroup(other);
+    const ids=rows.filter(m=>group?(m.sender_id!==viewer&&!readingIds.has(m.id)&&!groupReadIds.has(m.id)&&new Date(m.deliver_at).getTime()<=Date.now()):(m.recipient_id===viewer&&m.sender_id===other&&!m.read_at&&!readingIds.has(m.id))).map(m=>m.id);
     if(!ids.length)return;
     ids.forEach(id=>readingIds.add(id));
     try{
       for(let offset=0;offset<ids.length;offset+=100){
-        const {error}=await supabaseClient.rpc("oht_chat_mark_read",{p_message_ids:ids.slice(offset,offset+100)});
+        if(document.hidden||view!=="chat"||token!==generation||peer?.user_id!==other||!$("panel-menu").hidden)break;
+        const batch=ids.slice(offset,offset+100);
+        const {error}=group?await supabaseClient.from("oht_notifications").update({read_at:new Date().toISOString()}).eq("user_id",viewer).eq("audience","board").eq("kind","group-chat").is("read_at",null).in("target_id",batch):await supabaseClient.rpc("oht_chat_mark_read",{p_message_ids:batch});
         if(error)throw error;
+        if(group)batch.forEach(id=>groupReadIds.add(id));
       }
     }catch(error){console.warn("Okundu bilgisi kaydedilemedi:",error.message||error);}
     finally{ids.forEach(id=>readingIds.delete(id));void refreshUnread();}
@@ -68,10 +76,10 @@
   function setBusy(value){pending=value;send.disabled=value;body.disabled=value;scheduleInput.disabled=value;scheduleButton.disabled=value;for(const button of contactList.querySelectorAll("button"))button.disabled=value;}
   function renderContacts(){
     const term=$("chat-search").value.toLocaleLowerCase("tr-TR").trim();
-    const list=directory.filter(x=>x.user_id!==viewer&&x.display_name.toLocaleLowerCase("tr-TR").includes(term));
+    const list=[GROUP,...directory.filter(x=>x.user_id!==viewer)].filter(x=>x.display_name.toLocaleLowerCase("tr-TR").includes(term));
     contactList.replaceChildren();
-    for(const person of list){const b=document.createElement("button");b.type="button";b.className="chat-contact";b.setAttribute("aria-pressed",String(peer?.user_id===person.user_id));b.disabled=pending;
-      b.append(text("span",initials(person.display_name),"chat-avatar"),text("span",person.display_name,"chat-contact-name"));
+    for(const person of list){const b=document.createElement("button");b.type="button";b.className="chat-contact"+(isGroup(person.user_id)?" chat-group-contact":"");b.setAttribute("aria-pressed",String(peer?.user_id===person.user_id));b.disabled=pending;
+      b.append(text("span",isGroup(person.user_id)?"GG":initials(person.display_name),"chat-avatar"),text("span",person.display_name,"chat-contact-name"));
       const count=unreadBySender.get(person.user_id)?.count||0;
       if(count){b.append(text("b",unreadLabel(count),"chat-unread-badge"));b.setAttribute("aria-label",person.display_name+", "+count+" okunmamış mesaj");}
       b.addEventListener("click",()=>selectPeer(person));contactList.append(b);}
@@ -86,7 +94,8 @@
     if(!viewer)return;
     try{const {data,error}=await supabaseClient.from("oht_chat_directory").select("user_id,display_name").order("display_name");if(error)throw error;directory=data||[];
       renderContacts();renderAuditDirectory();
-      if(peer&&!directory.some(x=>x.user_id===peer.user_id)){peer=null;generation++;signature="";messageList.replaceChildren();$("chat-thread-content").hidden=true;$("chat-peer-name").textContent="Sohbet seç";$("chat-peer-status").textContent="Bu ekip hesabı artık etkin değil.";}}
+      if(isGroup(peer?.user_id))$("chat-peer-status").textContent="Yönetim kurulu · "+directory.length+" üye";
+      if(peer&&!isGroup(peer.user_id)&&!directory.some(x=>x.user_id===peer.user_id)){peer=null;generation++;signature="";messageList.replaceChildren();$("chat-thread-content").hidden=true;$("chat-peer-name").textContent="Sohbet seç";$("chat-peer-status").textContent="Bu ekip hesabı artık etkin değil.";}}
     catch{showFeedback("Ekip üyeleri yüklenemedi. Tekrar deneyin.");}
   }
   function rememberDraft(){if(peer)drafts.set(peer.user_id,{body:body.value,scheduled:scheduleMode,time:scheduleInput.value});}
@@ -95,7 +104,7 @@
     if(peer?.user_id===person.user_id)return;
     rememberDraft();peer=person;generation++;limit=100;signature="";messageList.replaceChildren();$("chat-older").hidden=true;
     $("chat-peer-name").textContent=person.display_name;$("chat-peer-avatar").textContent=initials(person.display_name);
-    $("chat-peer-status").textContent="Bire bir yönetim sohbeti";$("chat-thread-content").hidden=false;
+    $("chat-peer-status").textContent=isGroup(person.user_id)?"Yönetim kurulu · "+(directory.length||"Tüm")+(directory.length?" üye":" ekip üyeleri"):"Bire bir yönetim sohbeti";$("chat-thread-content").hidden=false;
     const draft=drafts.get(person.user_id);body.value=draft?.body||"";scheduleInput.value=draft?.time||"";setSchedule(draft?.scheduled||false);showFeedback("");renderContacts();
     void loadMessages(true);
   }
@@ -110,6 +119,7 @@
     const scheduled=rows.filter(m=>m.sender_id===viewer&&new Date(m.deliver_at).getTime()>now);
     function bubble(m,planned){
       const mine=m.sender_id===viewer;const el=document.createElement("article");el.className="chat-bubble"+(mine?" mine":"")+(planned?" scheduled":"");
+      if(isGroup(peer?.user_id)&&!mine)el.append(text("strong",m.sender_name||"Ekip üyesi","chat-group-sender"));
       el.append(text("p",m.body),text("small",(planned?"Planlandı · ":mine?"Sen · ":"")+dateFormat.format(new Date(m.deliver_at))));
       if(planned){const cancel=text("button","Gönderimi iptal et","chat-button chat-cancel");cancel.type="button";cancel.addEventListener("click",()=>cancelMessage(m.id));el.append(cancel);}
       messageList.append(el);
@@ -128,9 +138,8 @@
     try{
       const rows=[];let more=false;
       for(let offset=0;offset<limit;offset+=100){
-        const {data,error}=await supabaseClient.from("oht_chat_messages").select("id,sender_id,recipient_id,body,deliver_at,created_at,read_at")
-          .or("and(sender_id.eq."+viewer+",recipient_id.eq."+other+"),and(sender_id.eq."+other+",recipient_id.eq."+viewer+")")
-          .order("deliver_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99);
+        const query=isGroup(other)?supabaseClient.from("oht_group_messages").select("id,sender_id,sender_name,body,deliver_at,created_at"):supabaseClient.from("oht_chat_messages").select("id,sender_id,recipient_id,body,deliver_at,created_at,read_at").or("and(sender_id.eq."+viewer+",recipient_id.eq."+other+"),and(sender_id.eq."+other+",recipient_id.eq."+viewer+")");
+        const {data,error}=await query.order("deliver_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+99);
         if(error)throw error;if(token!==generation||view!=="chat")return;
         rows.push(...(data||[]));more=(data||[]).length===100;if(!more)break;
       }
@@ -143,7 +152,7 @@
   async function cancelMessage(id){
     if(pending||!window.confirm("Planlanan mesajın gönderimini iptal etmek istiyor musun?"))return;
     setBusy(true);
-    try{const {error}=await supabaseClient.from("oht_chat_messages").delete().eq("id",id).eq("sender_id",viewer).select("id").single();if(error)throw error;
+    try{const {error}=await supabaseClient.from(isGroup(peer?.user_id)?"oht_group_messages":"oht_chat_messages").delete().eq("id",id).eq("sender_id",viewer).select("id").single();if(error)throw error;
       showFeedback("Planlanan mesaj iptal edildi.");await loadMessages(true);}
     catch{showFeedback("İptal edilemedi. Mesajın gönderim saati gelmiş olabilir.");await loadMessages(true);}
     finally{setBusy(false);}
@@ -154,16 +163,16 @@
   $("chat-compose").addEventListener("submit",async event=>{
     event.preventDefault();if(!viewer||!peer||pending)return;
     const message=body.value.trim();if(!message||message.length>6000){showFeedback("Geçerli bir mesaj yaz.");return;}
-    const payload={recipient_id:peer.user_id,body:message};
+    const group=isGroup(peer.user_id),payload=group?{body:message}:{recipient_id:peer.user_id,body:message};
     if(scheduleMode){
       try{payload.deliver_at=asIstanbulIso(scheduleInput.value);const timestamp=Date.parse(payload.deliver_at);
         if(timestamp<=Date.now()||timestamp>Date.now()+365*86400000){showFeedback("Gelecekte, en fazla bir yıl içerisindeki bir tarih ve saat seç.");return;}}
       catch{showFeedback("Geçerli bir gönderim tarihi ve saati seç.");return;}
     }
     setBusy(true);showFeedback(scheduleMode?"Planlanıyor…":"Gönderiliyor…");
-    try{const {error}=await supabaseClient.from("oht_chat_messages").insert(payload).select("id").single();if(error)throw error;
+    try{const {error}=await supabaseClient.from(group?"oht_group_messages":"oht_chat_messages").insert(payload).select("id").single();if(error)throw error;
       const wasScheduled=scheduleMode;body.value="";scheduleInput.value="";setSchedule(false);drafts.delete(peer.user_id);
-      showFeedback(wasScheduled?"Mesaj planlandı. Zamanı geldiğinde alıcıya görünür.":"Mesaj gönderildi.");await loadMessages(true);
+      showFeedback(wasScheduled?(group?"Grup mesajı planlandı. Zamanı geldiğinde ekibe görünür.":"Mesaj planlandı. Zamanı geldiğinde alıcıya görünür."):(group?"Mesaj gruba gönderildi.":"Mesaj gönderildi."));await loadMessages(true);
     }catch{showFeedback("Mesaj kaydedilemedi. Tekrar dene; yazdığın mesaj korunuyor.");}
     finally{setBusy(false);}
   });
@@ -191,7 +200,8 @@
     void refreshUnread();
     if(view==="chatAudit"&&auditAllowed)void loadDirectory();
   });
-  window.ohtChatOpenPeer=async id=>{if(!viewer||id===viewer)return; $("panel-chat-button").click();await loadDirectory();const person=directory.find(x=>x.user_id===id);if(person)selectPeer(person);else showFeedback("Bu ekip üyesinin sohbet hesabı henüz etkin değil.");};
+  window.ohtChatOpenGroup=()=>{if(!viewer)return;$("panel-chat-button").click();selectPeer(GROUP);void loadMessages(true);};
+  window.ohtChatOpenPeer=async id=>{if(isGroup(id)){window.ohtChatOpenGroup();return;}if(!viewer||id===viewer)return; $("panel-chat-button").click();await loadDirectory();const person=directory.find(x=>x.user_id===id);if(person)selectPeer(person);else showFeedback("Bu ekip üyesinin sohbet hesabı henüz etkin değil.");};
   window.ohtChatInit=async userId=>{
     if(viewer)return;viewer=userId;
     $("panel-chat-button").hidden=false;

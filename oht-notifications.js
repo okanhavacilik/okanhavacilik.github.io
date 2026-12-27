@@ -38,6 +38,7 @@ async function openRecord(n){
  try{if(!n.read_at)await mark(n.id)}catch{setStatus("Bildirim okundu olarak işaretlenemedi.",true)}
  if(dialog.open)dialog.close();
  if(audience==="member"){if(n.route==="member-event")window.ohtMemberOpenEvent?.(n.target_id)}
+ else if(n.route==="group-chat"){if(window.ohtChatOpenGroup)window.ohtChatOpenGroup();else $("panel-chat-button")?.click()}
  else if(n.route==="chat"){if(window.ohtChatOpenPeer)await window.ohtChatOpenPeer(n.target_id);else $("panel-chat-button")?.click()}
  else if(n.route.startsWith("corp-")){if(window.ohtCorpOpenRecord)await window.ohtCorpOpenRecord(n.route.slice(5),n.target_id);else $("corp-nav-"+n.route.slice(5))?.click()}
  else if(n.route==="work")$("panel-work-button")?.click();

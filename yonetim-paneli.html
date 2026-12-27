@@ -654,6 +654,9 @@
     .chat-contact-list {display:grid;gap:3px;padding:7px;max-height:550px;overflow:auto;}
     .chat-contact {display:flex;align-items:center;gap:10px;text-align:left;min-width:0;padding:10px;border:1px solid transparent;border-radius:10px;background:transparent;color:#e8f5fc;cursor:pointer;font:inherit;font-size:14px;}
     .chat-contact:hover,.chat-contact[aria-pressed="true"] {background:rgba(114,210,244,.12);border-color:rgba(114,210,244,.27);}
+    .chat-group-contact {border-color:rgba(114,210,244,.24);background:rgba(26,100,124,.2);margin-bottom:6px;font-weight:700;}
+    .chat-group-contact .chat-avatar {background:#087b92;color:#fff;}
+    .chat-group-sender {display:block;font-size:12px;font-weight:700;color:#8cdbef;margin-bottom:4px;overflow-wrap:anywhere;}
     .chat-contact-name {flex:1;overflow-wrap:anywhere;min-width:0;}
     .chat-unread-badge {display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:23px;height:23px;padding:0 6px;border-radius:999px;background:#d83d55;color:#fff;font-size:12px;font-weight:800;line-height:1;box-sizing:border-box;}
     .panel-menu-toggle {position:relative;}
@@ -997,7 +1000,7 @@
     </section>
     <section class="chat-view" id="panel-chat" aria-labelledby="chat-view-title" hidden>
       <div class="panel-view-header"><div><h2 class="panel-view-title" id="chat-view-title" tabindex="-1">Mesajlar</h2></div><button class="archive-back-button" type="button" id="chat-back">← Ana Panel</button></div>
-      <p class="chat-privacy"><strong>Yönetim içi iletişim.</strong> Mesajları gönderen ve alıcı okuyabilir. Uyuşmazlıkları incelemek için yetkili panel yöneticisi gönderilmiş mesajları inceleyebilir; denetim erişimleri kaydedilir. Planlanmış mesajlar gönderim saatine kadar yalnızca gönderene görünür.</p>
+      <p class="chat-privacy"><strong>Yönetim içi iletişim.</strong> Özel mesajları yalnızca gönderen ve alıcı okuyabilir; Genel Grup mesajlarını tüm aktif yönetim ekibi görebilir. Uyuşmazlıkları incelemek için yetkili panel yöneticisi gönderilmiş mesajları inceleyebilir; denetim erişimleri kaydedilir. Planlanmış mesajlar gönderim saatine kadar yalnızca gönderene görünür.</p>
       <div class="chat-layout">
         <aside class="chat-contacts" aria-label="Ekip üyeleri">
           <div class="chat-list-top"><h3>Ekip üyeleri</h3><input id="chat-search" type="search" aria-label="Ekip üyesi ara" placeholder="İsim ara"></div>
@@ -1007,7 +1010,7 @@
         <section class="chat-thread" aria-label="Sohbet">
           <div class="chat-thread-header">
             <div id="chat-peer-avatar" class="chat-avatar" aria-hidden="true">OHT</div>
-            <div><h3 id="chat-peer-name">Sohbet seç</h3><p id="chat-peer-status" class="chat-muted">Bir ekip üyesiyle mesajlaşmaya başla.</p></div>
+            <div><h3 id="chat-peer-name">Sohbet seç</h3><p id="chat-peer-status" class="chat-muted">Genel Grup veya bir ekip üyesi seç.</p></div>
           </div>
           <div id="chat-thread-content" class="chat-thread-content" hidden>
             <div class="chat-history-wrap">
@@ -1024,7 +1027,7 @@
               <div id="chat-schedule" class="chat-schedule" hidden>
                 <label class="chat-label" for="chat-deliver-at">Gönderim tarihi ve saati (Türkiye)</label>
                 <input type="datetime-local" id="chat-deliver-at">
-                <p class="chat-muted">Seçtiğin saatte alıcının gelen kutusunda görünür. O sırada paneli açık tutman gerekmez.</p>
+                <p class="chat-muted">Seçtiğin saatte alıcıya veya Genel Grup üyelerine görünür. O sırada paneli açık tutman gerekmez.</p>
               </div>
             </form>
           </div>
@@ -1594,12 +1597,12 @@
   </script>
 
   <script src="supabase-config.js"></script>
-  <script src="yonetim-mesajlar.js?v=20261223-13"></script>
+  <script src="yonetim-mesajlar.js?v=20261227-01"></script>
   <script src="yonetim-calismalar.js?v=20261223-10"></script>
   <script src="yonetim-gorevler.js?v=20261223-13"></script>
   <script src="yonetim-kurumsal.js?v=20261225-02"></script>
   <script src="yonetim-hesap-destegi.js?v=20261224-03"></script>
-  <script src="oht-notifications.js?v=20261225-01"></script>
+  <script src="oht-notifications.js?v=20261227-01"></script>
   <script src="yonetim-paneli.js?v=20261225-01"></script>
 
 </body>
