@@ -15,14 +15,16 @@ function eventItems(reservations,posts,stamps){
 const initials=name=>String(name||"OHT").trim().split(/\s+/).slice(0,2).map(s=>s.charAt(0).toLocaleUpperCase("tr-TR")).join("");
 const hash=s=>[...String(s)].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0);
 const assetRE=/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(png|jpg|jpeg|webp)$/i;
-window.ohtFlightPassport=function(root,{profile,reservations,posts,attempts,stamps,client}){
- const entries=eventItems(reservations,posts,stamps),pages=Math.max(1,Math.ceil(entries.length/PAGE_SIZE)),last=pages+1;
+window.ohtFlightPassport=function(root,{profile,reservations,posts,attempts,stamps,client,claims=[],claimsLoaded=false,claimsError=false,onClaim,onRetry}){
+ const entries=eventItems(reservations,posts,stamps),opened=new Set(claims.map(c=>typeof c==="string"?c:c.event_id)),pages=Math.max(1,Math.ceil(entries.length/PAGE_SIZE)),last=pages+1;
+ const pending=()=>entries.filter(e=>!opened.has(e.id));const openedCount=()=>entries.filter(e=>opened.has(e.id)).length;
  page=Math.max(0,Math.min(page,last));
  const section=el("section","flight-passport"),top=el("div","fp-heading");
  top.append(el("h1",null,"Havacılık Pasaportum"));
- const summary=el("div","fp-summary");summary.append(el("span","fp-count",String(entries.length)),el("span",null,"damga"));top.append(summary);
+ const summary=el("div","fp-summary"),summaryCount=el("span","fp-count",String(openedCount()));summary.append(summaryCount,el("span",null,"damga"));top.append(summary);
+ const rail=el("div","fp-packet-rail no-print"),slotMap=new Map(),pageCounts=[],pageNotes=[];
  const book=el("div","fp-book");book.setAttribute("aria-label","Dijital havacılık pasaportu");
- const sheetList=[],assets=new Map(),openAssetImages=new Map();
+ const sheetList=[],assets=new Map(),openAssetImages=new Map();let assetLoad=Promise.resolve();
  const detail=el("dialog","fp-detail");detail.setAttribute("aria-labelledby","fp-detail-title");
  const closeDetail=()=>{if(detail.open)detail.close();else detail.hidden=true};
  const close=btn("×","fp-detail-close",closeDetail);close.setAttribute("aria-label","Damga detayını kapat");
@@ -50,25 +52,31 @@ window.ohtFlightPassport=function(root,{profile,reservations,posts,attempts,stam
  identity.append(stats,el("p","fp-identity-note","Topluluk içi dijital katılım kaydıdır. Resmî pasaport veya sertifika değildir."));
  identity.append(btn("Damga sayfalarına geç  →","fp-paper-action",()=>go(2)));
  book.append(identity);sheetList.push(identity);
- for(let n=0;n<pages;n++){
-  const sheet=el("article","fp-sheet fp-paper fp-stamp-page");appendPaperArt(sheet);
-  const head=el("div","fp-paper-heading");head.append(el("span",null,"FLIGHTOHT / ETKİNLİKLER"),el("span","fp-paper-no",String(n+2).padStart(2,"0")));
-  const slice=entries.slice(n*PAGE_SIZE,(n+1)*PAGE_SIZE);
-  const titleRow=el("div","fp-stamp-title");titleRow.append(el("h2","fp-paper-title","Etkinlik damgaları"),el("span","fp-slot-count",slice.length+" / 10"));
-  sheet.append(head,titleRow,el("div","fp-ink-rule"));
-  const grid=el("div","fp-stamp-grid");grid.setAttribute("aria-label","On damga yeri");
-  for(let i=0;i<PAGE_SIZE;i++){
-   const ev=slice[i];
-   if(!ev){const empty=el("div","fp-stamp-slot fp-empty-slot");empty.setAttribute("aria-label","Boş damga yeri");empty.append(el("span",null,"·"));grid.append(empty);continue}
+ function makeStamp(ev){
    const stamp=btn("","fp-stamp-slot fp-ink-stamp",()=>showDetail(ev));
    const code=hash(ev.id)%5;stamp.dataset.ink=String(code);stamp.classList.toggle("fp-round-stamp",code===1||code===3);
    stamp.setAttribute("aria-label",ev.title+", "+fmt(ev.date)+", onaylı katılım. Detayları aç.");
    const art=el("div","fp-stamp-art"),fallback=el("span","fp-stamp-icon","✈");fallback.setAttribute("aria-hidden","true");art.append(fallback);
    if(ev.asset&&assetRE.test(ev.asset)){const img=el("img","fp-stamp-img");img.alt="";img.hidden=true;img.onload=()=>{img.hidden=false;fallback.hidden=true;stamp.classList.add("fp-custom-stamp")};img.onerror=()=>{img.hidden=true;fallback.hidden=false;stamp.classList.remove("fp-custom-stamp")};art.append(img);if(!openAssetImages.has(ev.asset))openAssetImages.set(ev.asset,[]);openAssetImages.get(ev.asset).push(img)}
    stamp.append(art,el("strong","fp-stamp-name",ev.title),el("span","fp-stamp-date",fmt(ev.date)||"Katılım doğrulandı"));
+
+   if(ev.asset&&assets.has(ev.asset)){const image=openAssetImages.get(ev.asset)?.slice(-1)[0];if(image)image.src=assets.get(ev.asset)}
+   return stamp;
+ }
+ function emptySlot(ev){const empty=el("div","fp-stamp-slot fp-empty-slot"+(ev?" fp-pending-slot":""));empty.setAttribute("aria-label",ev?"Açılmamış damga yeri":"Boş damga yeri");empty.append(el("span",null,"·"));return empty}
+ for(let n=0;n<pages;n++){
+  const sheet=el("article","fp-sheet fp-paper fp-stamp-page");appendPaperArt(sheet);
+  const head=el("div","fp-paper-heading");head.append(el("span",null,"FLIGHTOHT / ETKİNLİKLER"),el("span","fp-paper-no",String(n+2).padStart(2,"0")));
+  const slice=entries.slice(n*PAGE_SIZE,(n+1)*PAGE_SIZE);
+  const titleRow=el("div","fp-stamp-title"),pageCount=el("span","fp-slot-count",slice.filter(e=>opened.has(e.id)&&claimsLoaded).length+" / 10");pageCounts.push(pageCount);titleRow.append(el("h2","fp-paper-title","Etkinlik damgaları"),pageCount);
+  sheet.append(head,titleRow,el("div","fp-ink-rule"));
+  const grid=el("div","fp-stamp-grid");grid.setAttribute("aria-label","On damga yeri");
+  for(let i=0;i<PAGE_SIZE;i++){
+   const ev=slice[i],stamp=ev&&claimsLoaded&&opened.has(ev.id)?makeStamp(ev):emptySlot(ev);
+   if(ev)slotMap.set(ev.id,{node:stamp,page:n+2,index:n});
    grid.append(stamp)
   }
-  sheet.append(grid,el("p","fp-page-note",entries.length?"Damgalar doğrulanmış katılımlardan gelir.":"İlk etkinliğine katıldığında damgan burada yerini alacak."));
+  const note=el("p","fp-page-note",entries.length?"Damgalar doğrulanmış katılımlardan gelir.":"İlk etkinliğine katıldığında damgan burada yerini alacak.");pageNotes.push(note);sheet.append(grid,note);
   book.append(sheet);sheetList.push(sheet)
  }
  const controls=el("div","fp-page-controls no-print"),prev=btn("‹","fp-page-arrow",()=>go(page-1)),next=btn("›","fp-page-arrow",()=>go(page+1)),position=el("span","fp-page-position");position.setAttribute("aria-live","polite");prev.setAttribute("aria-label","Önceki sayfa");next.setAttribute("aria-label","Sonraki sayfa");controls.append(prev,position,next);
@@ -84,9 +92,22 @@ window.ohtFlightPassport=function(root,{profile,reservations,posts,attempts,stam
  book.addEventListener("touchend",e=>{if(!touch||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)go(page+(dx<0?1:-1))},{passive:true});
  book.addEventListener("touchcancel",()=>{touch=null},{passive:true});
  book.tabIndex=0;book.addEventListener("keydown",e=>{if(e.target!==book)return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();go(page+(e.key==="ArrowRight"?1:-1))}});
- section.append(top,controls,book,tools,detail);root.append(section);update();
- const paths=[...openAssetImages.keys()];
- if(paths.length)client.storage.from("oht-passport-stamps").createSignedUrls(paths,3600).then(({data,error})=>{if(error||!Array.isArray(data))return;for(const row of data){if(row.error||!row.signedUrl||!openAssetImages.has(row.path))continue;assets.set(row.path,row.signedUrl);for(const img of openAssetImages.get(row.path))if(img.isConnected)img.src=row.signedUrl}}).catch(()=>{});
+ function updatePacketRail(){
+  summaryCount.textContent=String(openedCount());rail.replaceChildren();
+  if(!claimsLoaded){rail.hidden=!entries.length;if(entries.length){const status=el("p","fp-packet-status",claimsError?"Damga durumu yüklenemedi.":"Damgaların kontrol ediliyor…");rail.append(status);if(claimsError&&onRetry)rail.append(btn("Yenile","fp-packet-retry",onRetry))}return}
+  const remaining=pending();rail.hidden=!remaining.length;if(!remaining.length||typeof window.ohtFlightOpenPacket!=="function")return;
+  const trigger=btn("","fp-packet-trigger",async()=>{if(window.ohtFlightPassportIsOpening?.())return;const event=pending()[0];if(!event)return;trigger.disabled=true;try{await window.ohtFlightOpenPacket({event,claim:async id=>!!await onClaim?.(id),asset:async e=>{await assetLoad;return e.asset?assets.get(e.asset)||null:null},root,focusReturn:()=>{if(trigger.isConnected)trigger.focus()},prepareTarget:e=>{const slot=slotMap.get(e.id);if(!section.isConnected||!slot)return null;go(slot.page);return slot.node},land:e=>{
+   if(!section.isConnected||opened.has(e.id))return;
+   opened.add(e.id);const slot=slotMap.get(e.id);if(slot){const stamp=makeStamp(e);slot.node.replaceWith(stamp);slot.node=stamp;stamp.classList.add("fp-stamp-land");pageCounts[slot.index].textContent=entries.slice(slot.index*PAGE_SIZE,(slot.index+1)*PAGE_SIZE).filter(x=>opened.has(x.id)).length+" / 10";stamp.focus?.({preventScroll:true})}
+   updatePacketRail();window.ohtFlightStampBadge?.(pending().length);
+  }})}finally{if(trigger.isConnected)trigger.disabled=false}});
+  trigger.setAttribute("aria-label",remaining.length+" yeni damgan var, paketi aç");
+  if(window.ohtFlightPacketIcon)trigger.append(window.ohtFlightPacketIcon());
+  const copy=el("span","fp-packet-copy");copy.append(el("strong",null,remaining.length===1?"Yeni damgan var!":remaining.length+" yeni damgan var!"),el("small",null,"Paketi aç"));trigger.append(copy,el("span","fp-packet-arrow","›"));rail.append(trigger)
+ }
+ section.append(top,rail,controls,book,tools,detail);root.append(section);update();updatePacketRail();
+ const paths=[...new Set(entries.map(e=>e.asset).filter(a=>a&&assetRE.test(a)))];
+ if(paths.length&&client?.storage)assetLoad=client.storage.from("oht-passport-stamps").createSignedUrls(paths,3600).then(({data,error})=>{if(error||!Array.isArray(data))return;for(const row of data){if(row.error||!row.signedUrl||!paths.includes(row.path))continue;assets.set(row.path,row.signedUrl);for(const img of openAssetImages.get(row.path)||[])if(img.isConnected)img.src=row.signedUrl}}).catch(()=>{});
 };
 window.ohtFlightMemberSetup=function(){
  const sidebar=document.getElementById("sidebar"),toggle=document.getElementById("member-menu"),dock=document.querySelector(".oht-app-bottom");
