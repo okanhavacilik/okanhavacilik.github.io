@@ -1,0 +1,203 @@
+/* FlightOHT mobile-first conversations and journal. Applied only in app mode. */
+body.oht-app-board{--fb-bg:#10111b;--fb-surface:#1c1e2b;--fb-line:#343647;--fb-muted:#b8bbcf;--fb-ink:#f5f3fc;--fb-lilac:#c4baff;--fb-mint:#a9e9e2;--fb-paper:#f7f1e8;--fb-paper-ink:#24252d}
+.oht-app-board .oht-app-bottom button{position:relative}
+.oht-app-board .flight-dock-unread{position:absolute;top:4px;right:9px;height:18px;min-width:18px;padding:2px 4px;border-radius:50px;background:#f5b1c6;color:#30192a;font-size:10px;font-weight:850;line-height:14px;box-shadow:0 0 0 2px #262838}
+.oht-app-board :is(#panel-chat,#panel-work){max-width:800px;margin:0 auto}
+.oht-app-board :is(#panel-chat,#panel-work)>.panel-view-header{display:flex;flex-direction:row-reverse;align-items:center;justify-content:flex-end;gap:12px;margin:0 0 20px;flex-wrap:nowrap}
+.oht-app-board :is(#panel-chat,#panel-work)>.panel-view-header>div{min-width:0;flex:1}
+.oht-app-board :is(#panel-chat,#panel-work) .panel-view-title{font-weight:780;font-size:clamp(29px,8vw,39px);line-height:1.05;letter-spacing:-.06em;color:var(--fb-ink)}
+.oht-app-board .flight-page-back,.oht-app-board .flight-thread-back,.oht-app-board .flight-editor-close{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;background:#272938;color:#f7f4fc;border:1px solid #3c4051;border-radius:50%;font-size:31px;line-height:1;cursor:pointer}
+.oht-app-board .flight-thread-back:disabled{opacity:.5}
+.oht-app-board .flight-page-back:active,.oht-app-board .flight-thread-back:active{transform:scale(.95)}
+/* Conversations: an inbox rather than the original side-by-side website layout. */
+.oht-app-board #panel-chat .chat-layout{display:block;min-width:0}
+.oht-app-board #panel-chat .chat-contacts{background:transparent;border:0;border-radius:0;overflow:visible}
+.oht-app-board #panel-chat .chat-thread{display:none}
+.oht-app-board #panel-chat.flight-thread-open .chat-contacts{display:none}
+.oht-app-board #panel-chat.flight-thread-open>.panel-view-header{display:none}
+.oht-app-board #panel-chat.flight-thread-open .chat-thread{display:flex;flex-direction:column;background:var(--fb-bg);border:0;border-radius:0;overflow:hidden;min-height:0;min-width:0;height:min(79vh,780px)}
+.oht-app-board #panel-chat .chat-list-top{padding:0 0 14px;border:0;display:flex;flex-direction:column;gap:12px}
+.oht-app-board #panel-chat .chat-list-top h3{display:none}
+.oht-app-board #panel-chat input#chat-search{min-height:48px;border:1px solid #363849;border-radius:24px;background:#222432;color:#f6f4fb;padding:12px 18px;font-size:15px}
+.oht-app-board #panel-chat .flight-chat-privacy{font-size:12px;color:#adafc4;align-self:flex-start}
+.oht-app-board #panel-chat .flight-chat-privacy summary{cursor:pointer;color:#d0c6ff;min-height:30px;display:flex;align-items:center;list-style:none}
+.oht-app-board #panel-chat .flight-chat-privacy summary:before{content:"ⓘ";font-size:16px;margin-right:7px}
+.oht-app-board #panel-chat .flight-chat-privacy[open]{align-self:stretch}
+.oht-app-board #panel-chat .chat-privacy{margin:0;padding:12px;border-radius:16px;background:#29283b;border-color:#4b4666;color:#d7d4e6}
+.oht-app-board #panel-chat .flight-chat-filters{display:flex;gap:8px}
+.oht-app-board #panel-chat .flight-chat-filters button{min-height:39px;padding:9px 16px;border-radius:99px;border:1px solid #383c4d;background:#242635;color:#d8d6e8;font-family:inherit;font-size:13px;font-weight:650;line-height:1.2;cursor:pointer}
+.oht-app-board #panel-chat .flight-chat-filters button[aria-pressed="true"]{background:var(--fb-lilac);color:#171526;border-color:var(--fb-lilac)}
+.oht-app-board #panel-chat .flight-inbox-status{font-size:12px;color:#ffcf9d}
+.oht-app-board #panel-chat .flight-inbox-status:empty{display:none}
+.oht-app-board #panel-chat .chat-contact-list{display:flex;flex-direction:column;gap:0;max-height:none;padding:0;overflow:visible}
+.oht-app-board #panel-chat .chat-contact{min-height:79px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 8px;border:0;border-bottom:1px solid #2c2e3d;border-radius:0;color:#f8f5fc;background:none;text-align:left}
+.oht-app-board #panel-chat .chat-contact:active{background:#28293c;border-radius:19px}
+.oht-app-board #panel-chat .chat-group-contact{border:1px solid #45425e;background:linear-gradient(110deg,#25233c,#1c2737);border-radius:23px;padding:14px 12px;margin-bottom:8px;min-height:85px}
+.oht-app-board #panel-chat .chat-avatar{overflow:hidden;position:relative;display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;border-radius:50%;background:#34334e;color:#e2dbff;border:0;font-size:15px;font-weight:800;isolation:isolate}
+.oht-app-board #panel-chat .chat-avatar img{position:absolute;width:221.63265%;max-width:none;height:auto;left:-60.81633%;top:-91.83673%;display:block;background:#353344}
+.oht-app-board #panel-chat .chat-avatar.flight-group-avatar{background:var(--fb-mint);color:#17433f;font-size:14px;font-weight:900;letter-spacing:-.04em}
+.oht-app-board #panel-chat .flight-chat-copy{display:grid;min-width:0;gap:5px}
+.oht-app-board #panel-chat .chat-contact-name{font-size:16px;font-weight:740;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f4f2fb;letter-spacing:-.02em}
+.oht-app-board #panel-chat .flight-chat-preview{font-size:13px;font-weight:430;color:#b1b1c3;display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oht-app-board #panel-chat .flight-chat-meta{align-self:center;display:grid;justify-items:end;gap:7px;min-width:0}
+.oht-app-board #panel-chat .flight-chat-time{font-size:11px;color:#adafc4;white-space:nowrap}
+.oht-app-board #panel-chat .chat-unread-badge{background:var(--fb-lilac);color:#171526;font-size:11px;min-width:24px;height:24px}
+.oht-app-board #panel-chat .chat-thread-header{flex:none;display:flex;gap:11px;align-items:center;border-bottom:1px solid #343647;padding:12px 16px;background:#191b28;color:#f3f0fb}
+.oht-app-board #panel-chat .chat-thread-header .chat-avatar{width:45px;height:45px;flex-basis:45px}
+.oht-app-board #panel-chat .chat-thread-header>div:last-child{min-width:0}
+.oht-app-board #panel-chat .chat-thread-header h3{font-size:17px;line-height:1.15;overflow-wrap:anywhere;letter-spacing:-.035em}
+.oht-app-board #panel-chat .chat-thread-header p{color:#b8bacf;font-size:11px;margin-top:4px}
+.oht-app-board #panel-chat #chat-thread-content:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.oht-app-board #panel-chat .chat-history-wrap{flex:1;min-height:0;height:auto;overflow-y:auto;overscroll-behavior:contain;padding:14px 15px 19px;background:radial-gradient(ellipse at 90% 15%,#1c2035 0,transparent 48%),#10111b;scrollbar-width:thin}
+.oht-app-board #panel-chat #chat-messages{display:flex;flex-direction:column;gap:8px}
+.oht-app-board #panel-chat .flight-chat-day{align-self:center;color:#b8b7cc;background:#292b3b;border:1px solid #393b4d;border-radius:99px;padding:6px 12px;font-size:11px;font-weight:650;margin:8px 0}
+.oht-app-board #panel-chat .chat-bubble{border:0;background:#292c3e;border-radius:5px 19px 19px 19px;color:#f0eff9;max-width:84%;min-width:85px;padding:11px 14px 9px}
+.oht-app-board #panel-chat .chat-bubble.mine{background:var(--fb-lilac);color:#201c34;border-radius:19px 5px 19px 19px}
+.oht-app-board #panel-chat .chat-bubble.scheduled{background:#302b49;border:1px dashed #b8a5ff;color:#f5efff;border-radius:19px}
+.oht-app-board #panel-chat .chat-bubble p{font-size:15px;line-height:1.5}
+.oht-app-board #panel-chat .chat-bubble small{text-align:right;color:#b9bbce;font-size:10px;line-height:1.25;margin-top:6px}
+.oht-app-board #panel-chat .chat-bubble.mine:not(.scheduled) small{color:#4b426b}
+.oht-app-board #panel-chat .chat-group-sender{color:var(--fb-mint);font-size:12px;font-weight:800}
+.oht-app-board #panel-chat .chat-messages>.chat-muted{text-align:center;padding:13px 10px;color:#aeb0c7}
+.oht-app-board #panel-chat .chat-compose{flex:none;display:grid;grid-template-columns:44px minmax(0,1fr) 46px;gap:8px;align-items:end;padding:10px 12px max(10px,env(safe-area-inset-bottom,0px));border-top:1px solid #343647;background:#1a1c28}
+.oht-app-board #panel-chat .chat-compose>.chat-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.oht-app-board #panel-chat #chat-body{grid-column:2;grid-row:1;resize:vertical;min-height:46px;height:49px;max-height:145px;font-size:15px;line-height:1.35;border:1px solid #3d4055;border-radius:23px;padding:12px 15px;background:#272938;color:#f5f4fc}
+.oht-app-board #panel-chat .chat-compose-actions{display:contents}
+.oht-app-board #panel-chat :is(#chat-send,#chat-schedule-toggle){grid-row:1;min-width:44px;width:44px;height:46px;border-radius:50%;padding:0;font-size:0;display:grid;place-items:center;border:0;box-shadow:none;line-height:1}
+.oht-app-board #panel-chat #chat-schedule-toggle{grid-column:1;background:#303247;color:#ddd7ff}
+.oht-app-board #panel-chat #chat-schedule-toggle::before{content:"◷";font-size:25px}
+.oht-app-board #panel-chat #chat-schedule-toggle[aria-expanded="true"]{background:#d9ceff;color:#1d1930}
+.oht-app-board #panel-chat #chat-send{grid-column:3;background:var(--fb-lilac);color:#201b32}
+.oht-app-board #panel-chat #chat-send::before{content:"➤";font-size:22px;transform:rotate(-20deg)}
+.oht-app-board #panel-chat #chat-schedule{grid-column:1/-1;grid-row:2;background:#29263d;border:1px solid #4a4263;padding:14px;border-radius:19px}
+.oht-app-board #panel-chat #chat-schedule input{background:#181a28;border-color:#44445a;border-radius:13px;color:#e8e6f8}
+.oht-app-board #panel-chat #chat-feedback{flex:none;min-height:0;padding:5px 13px;background:#1a1c28;color:#d5cdff;font-size:12px}
+.oht-app-board #panel-chat #chat-feedback:empty{display:none}
+.oht-app-board #panel-chat .chat-older,.oht-app-board #panel-chat .chat-cancel{background:#33334b;border:1px solid #4b4b65;border-radius:99px;color:#e4dfff}
+@media(max-width:760px){
+ body.oht-app-board.flight-inbox-view>.panel-header,body.oht-app-board.flight-diary-view>.panel-header{display:none}
+ body.oht-app-board.flight-inbox-view .panel-main,body.oht-app-board.flight-diary-view .panel-main{width:100%;margin:0;padding:calc(20px + env(safe-area-inset-top,0px)) 17px 8px}
+ body.oht-app-board.flight-chat-thread-open{overflow:hidden}
+ body.oht-app-board.flight-chat-thread-open #panel-chat{position:fixed;inset:0;width:100%;height:var(--flight-chat-height,100dvh);max-width:none;margin:0;z-index:96;background:var(--fb-bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+ body.oht-app-board.flight-chat-thread-open #panel-chat .chat-layout{display:flex;flex-direction:column;flex:1;min-height:0}
+ body.oht-app-board.flight-chat-thread-open #panel-chat .chat-thread{height:auto;flex:1;min-height:0}
+ body.oht-app-board.flight-chat-thread-open .oht-app-bottom{display:none!important}
+}
+@media(min-width:761px){
+ .oht-app-board #panel-chat.flight-thread-open .chat-thread{border:1px solid var(--fb-line);border-radius:24px}
+}
+/* Journal: dated notebook pages, topic tabs and actual progress. */
+.oht-app-board #panel-work .panel-view-header p{margin-top:5px;color:var(--fb-muted);font-size:13px;line-height:1.35}
+.oht-app-board #panel-work .work-stage-tabs{display:flex;gap:5px;padding:5px;background:#242635;border:1px solid #363849;border-radius:24px;margin:0 0 18px}
+.oht-app-board #panel-work .work-stage-tabs button{flex:1;min-width:0;min-height:55px;border:0;border-radius:19px;padding:8px 5px;background:transparent;color:#c2c1d5;font-size:12px;line-height:1.2;font-weight:730}
+.oht-app-board #panel-work .work-stage-tabs button[aria-pressed="true"]{background:var(--fb-lilac);color:#211b33}
+.oht-app-board .flight-diary-dates{display:grid;gap:12px;padding:0 0 16px}
+.oht-app-board .flight-diary-dates .work-month-nav{display:flex;gap:11px;align-items:center;justify-content:space-between;margin:0}
+.oht-app-board .flight-diary-dates .work-month-nav h3{order:-1;text-align:left;font-size:22px;text-transform:capitalize;letter-spacing:-.045em;margin-right:auto}
+.oht-app-board .flight-diary-dates .calendar-arrow{background:#252737;border:1px solid #3e4154;color:#f0edf8;border-radius:50%;height:42px;width:42px;min-height:42px;font-size:26px}
+.oht-app-board .flight-diary-dates .calendar-arrow:disabled{opacity:.35}
+.oht-app-board .flight-date-strip{display:flex;align-items:stretch;gap:8px;min-width:0}
+.oht-app-board .flight-all-days{background:#27293a;color:#d9d6eb;border:1px solid #414359;border-radius:22px;min-height:70px;min-width:64px;padding:8px 5px;font-size:12px;cursor:pointer}
+.oht-app-board .flight-all-days[aria-pressed="true"]{background:var(--fb-mint);border-color:var(--fb-mint);color:#163b37;font-weight:800}
+.oht-app-board .flight-day-rail{display:flex;min-width:0;gap:7px;overflow-x:auto;scrollbar-width:none;position:relative;flex:1}
+.oht-app-board .flight-day-rail::-webkit-scrollbar{display:none}
+.oht-app-board .flight-day-chip{position:relative;flex:0 0 48px;min-height:70px;background:#1f2130;border:1px solid #393a4c;color:#b9bbcf;border-radius:24px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;padding:8px 2px 13px;cursor:pointer}
+.oht-app-board .flight-day-chip span{font-size:10px;text-transform:capitalize}
+.oht-app-board .flight-day-chip strong{font-size:17px;line-height:1;color:#f3f1fb}
+.oht-app-board .flight-day-chip.today{border-color:#c4baff}
+.oht-app-board .flight-day-chip[aria-pressed="true"]{background:var(--fb-lilac);color:#3c3359;border-color:var(--fb-lilac)}
+.oht-app-board .flight-day-chip[aria-pressed="true"] strong{color:#1c1932}
+.oht-app-board .flight-day-mark{position:absolute;bottom:7px;background:#a9e9e2;border-radius:50%;width:5px;height:5px}
+.oht-app-board .flight-day-chip[aria-pressed="true"] .flight-day-mark{background:#312849}
+.oht-app-board .flight-award-details{border:1px solid #424155;background:#232436;border-radius:23px;padding:12px 14px;margin:0 0 17px}
+.oht-app-board .flight-award-details summary{display:flex;align-items:center;gap:11px;list-style:none;cursor:pointer}
+.oht-app-board .flight-award-details summary::-webkit-details-marker,.oht-app-board .flight-work-filters summary::-webkit-details-marker,.oht-app-board .flight-diary-info summary::-webkit-details-marker{display:none}
+.oht-app-board .flight-award-emblem{display:grid;place-items:center;background:#ffdb9b;border-radius:15px;color:#352a18;width:45px;height:45px;flex:none;font-size:24px}
+.oht-app-board .flight-award-details summary>span:nth-child(2){min-width:0;display:grid;gap:2px;flex:1}
+.oht-app-board .flight-award-details summary strong{font-size:15px;line-height:1.2;color:#f4f2fb;letter-spacing:-.025em}
+.oht-app-board .flight-award-details summary small{font-size:12px;color:#d1c9ef;overflow-wrap:anywhere}
+.oht-app-board .flight-award-chevron{font-size:25px}
+.oht-app-board .flight-award-details[open] .flight-award-chevron{transform:rotate(90deg)}
+.oht-app-board .flight-award-details .work-award{border:0;background:transparent;padding:12px 0 0;margin-top:11px;border-top:1px solid #45465a;border-radius:0}
+.oht-app-board #panel-work .work-toolbar{gap:10px;margin:12px 0;display:flex;align-items:center;justify-content:space-between}
+.oht-app-board #panel-work .work-toolbar h3{font-size:20px;letter-spacing:-.045em}
+.oht-app-board #panel-work .work-toolbar .primary{min-height:46px;padding:10px 15px;border:0;border-radius:99px;background:var(--fb-lilac);color:#1b172b;white-space:nowrap;font-weight:800}
+.oht-app-board .flight-diary-info,.oht-app-board .flight-work-filters{margin:6px 0 14px;color:#c8c5da;font-size:12px}
+.oht-app-board .flight-diary-info summary,.oht-app-board .flight-work-filters summary{cursor:pointer;list-style:none;min-height:34px;display:flex;align-items:center;gap:7px}
+.oht-app-board .flight-diary-info summary::before{content:"ⓘ";font-size:16px;color:#c4baff}
+.oht-app-board .flight-work-filters summary::before{content:"≡";font-size:18px;color:#c4baff}
+.oht-app-board .flight-work-filters .work-filters{background:#232536;padding:13px;border-radius:19px;border:1px solid #393c50}
+.oht-app-board #panel-work .work-filters :is(input,select){border-radius:13px;border-color:#45475d;background:#181a26;color:#edeaf6}
+.oht-app-board #panel-work #work-list{gap:12px}
+.oht-app-board .flight-journal-day{display:flex;gap:11px;align-items:center;margin:14px 0 0;color:#cfccdf}
+.oht-app-board .flight-journal-day strong{font-size:29px;letter-spacing:-.08em;color:#c4baff;font-weight:850;line-height:1}
+.oht-app-board .flight-journal-day span{font-size:13px;font-weight:650}
+.oht-app-board #panel-work .flight-journal-page{position:relative;display:grid;gap:12px;background:var(--fb-paper);border:0;border-radius:8px 24px 24px 8px;padding:20px 18px 17px 22px;color:var(--fb-paper-ink);box-shadow:0 5px 17px #0002;overflow:hidden}
+.oht-app-board #panel-work .flight-journal-page::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#b8a9dd}
+.oht-app-board #panel-work .flight-journal-page[data-category="sponsorship"]::before{background:#77bcae}
+.oht-app-board #panel-work .flight-journal-page[data-category="social"]::before,.oht-app-board #panel-work .flight-journal-page[data-category="design"]::before{background:#e6a2b5}
+.oht-app-board #panel-work .flight-journal-page[data-category="organization"]::before{background:#e2ac70}
+.oht-app-board #panel-work .flight-journal-page .work-record-header{display:flex;flex-wrap:wrap;gap:9px}
+.oht-app-board #panel-work .flight-journal-page .work-record-header h4{font-family:Georgia,"Times New Roman",serif;font-size:23px;font-weight:650;line-height:1.15;letter-spacing:-.035em;color:#24232d}
+.oht-app-board #panel-work .flight-journal-page .work-record-meta{color:#5c5d68;font-size:12px;line-height:1.4}
+.oht-app-board #panel-work .flight-journal-page .work-details{background:repeating-linear-gradient(transparent 0px,transparent 27px,#d9d1c65c 27px,#d9d1c65c 28px);font-size:15px;line-height:28px;min-height:28px;color:#34343b;letter-spacing:-.01em}
+.oht-app-board #panel-work .flight-journal-page .work-outcome{color:#4b5360;font-size:12px}
+.oht-app-board #panel-work .flight-journal-page .work-muted{color:#5c5c68}
+.oht-app-board #panel-work .flight-journal-page .work-evidence{color:#4f426d}
+.oht-app-board #panel-work .flight-journal-page .work-status{border-radius:99px;font-weight:750;color:#684d1a;background:#f4dfac}
+.oht-app-board #panel-work .flight-journal-page .work-status.approved{color:#225442;background:#d3e9d9}
+.oht-app-board #panel-work .flight-journal-page .work-status.rejected{color:#7e3441;background:#f4d3da}
+.oht-app-board #panel-work .flight-journal-page .work-outreach-log{border-color:#cfc4b8}
+.oht-app-board #panel-work .flight-journal-page .work-outreach-entry{background:#ebe4da}
+.oht-app-board #panel-work .flight-journal-page .work-outreach-entry p{color:#4c4b52}
+.oht-app-board #panel-work .flight-journal-page .chat-button{border:1px solid #bcb5ba;border-radius:99px;background:transparent;color:#453d53;font-size:12px;min-height:40px}
+.oht-app-board #panel-work .flight-journal-page .chat-button.primary{background:#d4caef;color:#30254b;border-color:#b0a1d4;font-weight:800}
+.oht-app-board #panel-work .flight-journal-page label{color:#555061}
+.oht-app-board #panel-work .flight-journal-page :is(input,select,textarea){background:#fffaf4;color:#211f2d;border:1px solid #c8bfb2;border-radius:12px;color-scheme:light}
+.oht-app-board #panel-work .flight-journal-page .work-reject{border-color:#d0c8bc}
+.oht-app-board #panel-work .flight-task-page{background:#232536;border:1px solid #404359;border-radius:23px;position:relative;overflow:hidden;padding:17px 17px 17px 22px;display:grid;gap:11px}
+.oht-app-board #panel-work .flight-task-page::before{content:"";position:absolute;width:5px;left:0;top:0;bottom:0;background:#a9e9e2}
+.oht-app-board #panel-work .flight-task-page[data-priority="urgent"]::before{background:#f3a7b5}
+.oht-app-board #panel-work .flight-task-page[data-priority="high"]::before{background:#ffcd96}
+.oht-app-board #panel-work .flight-task-page h4{font-size:18px;letter-spacing:-.03em}
+.oht-app-board #panel-work .flight-task-page .task-priority{border-radius:99px}
+.oht-app-board #panel-work .flight-task-page .chat-button{border-radius:99px;background:#33354a;border-color:#56596e;color:#dedbea}
+.oht-app-board #panel-work .flight-task-page .chat-button.primary{background:var(--fb-mint);border:0;color:#163a36}
+.oht-app-board #panel-work :is(#work-empty,#task-empty):not([hidden]){border:1px dashed #45465a;padding:24px 14px;border-radius:20px;color:#c1bfd1;text-align:center;line-height:1.5}
+.oht-app-board #panel-work .chat-feedback:empty{display:none}
+.oht-app-board #panel-work .chat-feedback{color:#d7cffc}
+.oht-app-board .flight-editor-dialog{background:var(--fb-paper);color:var(--fb-paper-ink);border:0;border-radius:27px;width:min(560px,calc(100% - 28px));max-height:90dvh;max-width:100%;padding:0;overflow:auto;box-shadow:0 24px 90px #0007;color-scheme:light}
+.oht-app-board .flight-editor-dialog::backdrop{background:#0b0b15a6;backdrop-filter:blur(5px)}
+.oht-app-board .flight-editor-dialog .work-form{margin:0;background:transparent;color:#29252f;border:0;border-radius:0;padding:18px 22px 24px;display:grid;gap:16px;box-shadow:none;min-width:0}
+.oht-app-board .flight-editor-header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #d8cec2;padding:0 0 13px}
+.oht-app-board .flight-editor-header h3{color:#2d2932;font-size:22px;letter-spacing:-.045em;font-family:Georgia,"Times New Roman",serif}
+.oht-app-board .flight-editor-close{background:#e5ddd1;border:0;color:#322d37}
+.oht-app-board .flight-editor-dialog label{color:#4d4653;font-weight:670;font-size:13px;gap:6px}
+.oht-app-board .flight-editor-dialog :is(input,select,textarea){color:#2e2835;background:#fffaf3;border:1px solid #d0c6ba;border-radius:13px;font-size:15px;color-scheme:light;min-height:45px}
+.oht-app-board .flight-editor-dialog :is(#work-title,#task-title){font:650 23px/1.35 Georgia,"Times New Roman",serif;padding:13px 12px}
+.oht-app-board .flight-editor-dialog :is(#work-details,#task-details){background:repeating-linear-gradient(#fffaf3 0,#fffaf3 29px,#ded6cc 29px,#ded6cc 30px);padding:0 12px;font-size:15px;line-height:30px;min-height:180px;resize:vertical}
+.oht-app-board .flight-editor-dialog .work-muted{color:#645c67;font-size:12px}
+.oht-app-board .flight-editor-dialog .work-actions{position:sticky;bottom:0;background:var(--fb-paper);padding:12px 0 0;border-top:1px solid #d9cfc2;gap:8px}
+.oht-app-board .flight-editor-dialog .chat-button{background:transparent;color:#3e374a;border:1px solid #bfb5c2;border-radius:99px;min-height:49px;font-weight:700}
+.oht-app-board .flight-editor-dialog .chat-button.primary{flex:1;background:#bfb2ef;color:#2a203d;border-color:#bfb2ef}
+.oht-app-board .flight-editor-feedback{font-size:13px;color:#62405b;line-height:1.4}
+.oht-app-board .flight-editor-feedback:empty{display:none}
+@media(max-width:760px){
+ .oht-app-board .flight-editor-dialog{width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+ .oht-app-board .flight-editor-dialog .work-form{min-height:100%;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px))}
+ .oht-app-board .flight-editor-dialog .work-fields{grid-template-columns:1fr}
+ .oht-app-board .flight-editor-dialog .work-actions{margin-top:auto}
+}
+@media(prefers-reduced-motion:reduce){.oht-app-board :is(.flight-page-back,.flight-thread-back,.chat-contact){transition:none!important}}
+
+/* Keep the rest of the management navigation visually part of FlightOHT. */
+.oht-app-board .panel-menu{background:#191b28;border-color:#3d4053;color:#f2f0fb;padding:23px 17px}
+.oht-app-board .panel-menu-caption{color:#c4baff}
+.oht-app-board .panel-menu-item{border-radius:17px;font-size:15px}
+.oht-app-board .panel-menu-item.current{background:#c4baff;color:#211d34}
+.oht-app-board .panel-overview .calendar-card{border-radius:27px;padding:19px}
+.oht-app-board .panel-overview .calendar-top h2{letter-spacing:-.045em;font-size:24px}
+.oht-app-board .panel-overview .calendar-month-nav{margin:12px 0 18px}
+.oht-app-board .panel-overview .calendar-day:not(.empty){border-radius:17px}
+.oht-app-board .panel-overview .calendar-today{background:#c4baff;color:#201a32;border-color:#c4baff;border-radius:99px}
+@media(max-width:760px){.oht-app-board .panel-menu{width:min(430px,94vw);border-radius:0 29px 29px 0;padding-bottom:calc(25px + env(safe-area-inset-bottom,0px))}.oht-app-board .panel-menu-header h2{font-size:25px;letter-spacing:-.045em}}

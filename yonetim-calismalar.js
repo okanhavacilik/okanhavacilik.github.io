@@ -6,6 +6,39 @@
   const outcomeNames={completed:"Gerçekleşti / tamamlandı",positive:"Olumlu dönüş",negative:"Olumsuz dönüş / red",waiting:"Yanıt bekleniyor",no_result:"Sonuçsuz kaldı"};
   const channels={email:"E-posta",phone:"Telefon",message:"Mesaj",meeting:"Yüz yüze",other:"Diğer"};
   let outreachUpdates=[];
+  const flight=()=>document.body.classList.contains("oht-app-board");
+  let flightDay=null,flightRail=null,flightAll=null,lastRailMonth="",flightAwardSummary=null;
+  const weekday=iso=>new Intl.DateTimeFormat("tr-TR",{timeZone:"UTC",weekday:"short"}).format(new Date(iso+"T12:00:00Z"));
+  const fullWeekday=iso=>new Intl.DateTimeFormat("tr-TR",{timeZone:"UTC",weekday:"long"}).format(new Date(iso+"T12:00:00Z"));
+  function paintFlightDays(visibleRows=rows){
+    if(!flightRail)return;
+    const ym=currentMonth().slice(0,7),changed=ym!==lastRailMonth,scroll=flightRail.scrollLeft;
+    if(flightDay&&!flightDay.startsWith(ym))flightDay=null;
+    const counts=new Map();for(const r of visibleRows)counts.set(r.performed_on,(counts.get(r.performed_on)||0)+1);
+    flightRail.replaceChildren();flightAll.setAttribute("aria-pressed",String(!flightDay));
+    const end=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+    for(let day=1;day<=end;day++){
+      const iso=ym+"-"+String(day).padStart(2,"0"),count=counts.get(iso)||0,b=document.createElement("button");
+      b.type="button";b.className="flight-day-chip";b.dataset.day=iso;b.setAttribute("aria-pressed",String(flightDay===iso));b.setAttribute("aria-label",fmtDate(iso)+(count?", "+count+" kayıt":"")+(iso===today()?", bugün":""));
+      b.append(text("span",weekday(iso)),text("strong",String(day)));if(count)b.append(text("i","","flight-day-mark"));if(iso===today()){b.classList.add("today");b.setAttribute("aria-current","date")}
+      b.addEventListener("click",()=>{flightDay=flightDay===iso?null:iso;renderList();flightRail.querySelector('[data-day="'+iso+'"]')?.focus({preventScroll:true})});flightRail.append(b);
+    }
+    lastRailMonth=ym;if(changed&&today().startsWith(ym)){const current=flightRail.querySelector(".today");if(current)flightRail.scrollLeft=Math.max(0,current.offsetLeft-flightRail.clientWidth/2+current.clientWidth/2);}else flightRail.scrollLeft=changed?0:scroll;
+  }
+  window.ohtFlightDiarySetup=()=>{
+    if(!flight()||flightRail)return;
+    const done=$("work-done-panel"),award=done.querySelector(".work-award"),monthNav=award.querySelector(".work-month-nav");
+    const dateArea=document.createElement("section");dateArea.className="flight-diary-dates";dateArea.setAttribute("aria-label","Günlük tarih seçimi");dateArea.append(monthNav);
+    const strip=document.createElement("div");strip.className="flight-date-strip";flightAll=createButton("Tüm ay",()=>{flightDay=null;renderList()});flightAll.className="flight-all-days";flightAll.setAttribute("aria-pressed","true");flightRail=document.createElement("div");flightRail.className="flight-day-rail";strip.append(flightAll,flightRail);dateArea.append(strip);done.prepend(dateArea);
+    const awardDetails=document.createElement("details");awardDetails.className="flight-award-details";const summary=document.createElement("summary");summary.append(text("span","🏆","flight-award-emblem"));const copy=document.createElement("span");copy.append(text("strong","Ayın Çalışkanı"));flightAwardSummary=text("small",$("work-winner").textContent);copy.append(flightAwardSummary);summary.append(copy,text("span","›","flight-award-chevron"));award.before(awardDetails);awardDetails.append(summary,award);
+    new MutationObserver(()=>{flightAwardSummary.textContent=$("work-winner").textContent}).observe($("work-winner"),{childList:true,characterData:true,subtree:true});
+    $("work-filter").value="mine";
+    const filters=done.querySelector(".work-filters");const filterDetails=document.createElement("details");filterDetails.className="flight-work-filters";filterDetails.append(text("summary","Filtrele ve ara"));filters.before(filterDetails);filterDetails.append(filters);
+    const taskFilters=$("work-task-panel").querySelector(".work-filters"),taskDetails=document.createElement("details");taskDetails.className="flight-work-filters";taskDetails.append(text("summary","Filtrele ve ara"));taskFilters.before(taskDetails);taskDetails.append(taskFilters);
+    const desc=done.querySelector(".work-toolbar").nextElementSibling;if(desc?.classList.contains("work-muted")){const info=document.createElement("details");info.className="flight-diary-info";info.append(text("summary","Kayıt görünürlüğü"));desc.before(info);info.append(desc);}
+    updateMonth();renderList();
+  };
+
   const today=()=>{const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).reduce((a,b)=>(a[b.type]=b.value,a),{});return p.year+"-"+p.month+"-"+p.day;};
   const fmtDate=iso=>new Intl.DateTimeFormat("tr-TR",{timeZone:"UTC",day:"numeric",month:"long",year:"numeric"}).format(new Date(iso+"T12:00:00Z"));
   const fmtMonth=(year,month)=>new Intl.DateTimeFormat("tr-TR",{timeZone:"UTC",month:"long",year:"numeric"}).format(new Date(Date.UTC(year,month,1)));
@@ -21,7 +54,7 @@
     $("work-month-title").textContent=fmtMonth(year,month);
     const current=currentMonth().slice(0,7)===today().slice(0,7);
     $("work-award-label").textContent=current?"Ayın Çalışkanı · Geçici lider":"Ayın Çalışkanı";
-    $("work-next").disabled=currentMonth().slice(0,7)>=today().slice(0,7);
+    $("work-next").disabled=currentMonth().slice(0,7)>=today().slice(0,7);if(flightRail&&lastRailMonth!==currentMonth().slice(0,7))paintFlightDays();
   }
   function renderScores(){
     updateMonth();
@@ -34,12 +67,16 @@
   function verifiedLink(value){try{const url=new URL(value);return url.protocol==="https:"&&!url.username&&!url.password?url:null;}catch{return null;}}
   function renderList(){
     const mode=$("work-filter").value,type=$("work-type-filter").value,term=$("work-search").value.toLocaleLowerCase("tr-TR").trim();
-    const filtered=rows.filter(r=>(mode==="all"||mode==="mine"&&r.author_id===viewer||r.status===mode)&&(!type||r.category===type)&&(!term||[r.author_name,r.title,r.details,r.target_name||"",r.contact_name||""].some(v=>String(v).toLocaleLowerCase("tr-TR").includes(term))));
+    const visibleRows=rows.filter(r=>(mode==="all"||mode==="mine"&&r.author_id===viewer||r.status===mode)&&(!type||r.category===type)&&(!term||[r.author_name,r.title,r.details,r.target_name||"",r.contact_name||""].some(v=>String(v).toLocaleLowerCase("tr-TR").includes(term))));
+    const filtered=flight()&&flightDay?visibleRows.filter(r=>r.performed_on===flightDay):visibleRows;
     list.replaceChildren();$("work-empty").hidden=filtered.length!==0;
+    if(flightRail){paintFlightDays(visibleRows);$("work-empty").textContent=flightDay?fmtDate(flightDay)+" için bu filtreye uygun çalışma yok.":"Bu ay için bu filtreye uygun çalışma yok.";}
+    let lastDate="";
     for(const r of filtered){
-      const card=document.createElement("article");card.className="work-record";
+      if(flight()&&r.performed_on!==lastDate){lastDate=r.performed_on;const group=document.createElement("div");group.className="flight-journal-day";group.append(text("strong",String(Number(r.performed_on.slice(-2)))),text("span",fmtDate(r.performed_on)+" · "+fullWeekday(r.performed_on)));list.append(group);}
+      const card=document.createElement("article");card.className="work-record";if(flight()){card.classList.add("flight-journal-page");card.dataset.category=r.category;}
       const header=document.createElement("div");header.className="work-record-header";const heading=document.createElement("div");
-      heading.append(text("h4",r.title),text("p",r.author_name+" · "+fmtDate(r.performed_on)+" · "+(typeNames[r.category]||"Diğer"),"work-record-meta"));
+      heading.append(text("h4",r.title),text("p",r.author_name+" · "+(flight()?"":fmtDate(r.performed_on)+" · ")+(typeNames[r.category]||"Diğer"),"work-record-meta"));
       header.append(heading,text("span",statusNames[r.status]||r.status,"work-status "+r.status));card.append(header,text("p",r.details,"work-details"));
       const updates=outreachUpdates.filter(u=>u.report_id===r.id).sort((a,b)=>b.response_on.localeCompare(a.response_on)||b.created_at.localeCompare(a.created_at));
       const latest=updates[0];
@@ -99,7 +136,7 @@
     if(busy)return;
     const d=new Date(Date.UTC(year,month+delta,1)),next=key(d.getUTCFullYear(),d.getUTCMonth());
     if(next.slice(0,7)>today().slice(0,7))return;
-    setMonth(next);rows=[];scores=[];list.replaceChildren();$("work-empty").hidden=true;$("work-winner").textContent="Katkılar yükleniyor…";$("work-winner-detail").textContent="";$("work-my-points").textContent="Kendi puanın: —";$("work-team-points").textContent="Ekip puanı: —";void load();
+    if(flight())flightDay=null;setMonth(next);rows=[];scores=[];if(flightRail)paintFlightDays();list.replaceChildren();$("work-empty").hidden=true;$("work-winner").textContent="Katkılar yükleniyor…";$("work-winner-detail").textContent="";$("work-my-points").textContent="Kendi puanın: —";$("work-team-points").textContent="Ekip puanı: —";void load();
   }
   function openForm(r=null){
     if(busy)return;
@@ -125,7 +162,7 @@
     try{
       const table=supabaseClient.from("oht_work_reports");
       const r=editing?await table.update(fields).eq("id",editing).eq("author_id",viewer).eq("status","pending").select("id").single():await table.insert({...fields,author_name:viewerName}).select("id").single();
-      if(r.error)throw r.error;closeForm();setMonth(performed_on);$("work-filter").value="mine";$("work-type-filter").value="";$("work-search").value="";await load();notice("Çalışma incelemeye gönderildi.");
+      if(r.error)throw r.error;closeForm();if(flight())flightDay=null;setMonth(performed_on);$("work-filter").value="mine";$("work-type-filter").value="";$("work-search").value="";await load();notice("Çalışma incelemeye gönderildi.");
     }catch(e){notice(e?.code==="23505"?"Aynı tarihte aynı başlıkla bir çalışma zaten kayıtlı.":"Kayıt oluşturulamadı. Taslağın korunuyor; tekrar dene.");}
     finally{toggleBusy(false);}
   });

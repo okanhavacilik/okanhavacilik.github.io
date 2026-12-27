@@ -39,7 +39,7 @@ function render(){
  filtered.sort((a,b)=>{const overdue=t=>t.due_date&&t.due_date<today()?0:1;return overdue(a)-overdue(b)||(priorityOrder[a.priority]-priorityOrder[b.priority])||(a.due_date||"9999-12-31").localeCompare(b.due_date||"9999-12-31")||a.title.localeCompare(b.title,"tr");});
  list.replaceChildren();$("task-empty").hidden=filtered.length>0;
  for(const t of filtered){
-   const card=document.createElement("article");card.className="work-record";
+   const card=document.createElement("article");card.className="work-record";if(document.body.classList.contains("oht-app-board")){card.classList.add("flight-task-page");card.dataset.priority=t.priority;}
    const header=document.createElement("div");header.className="work-record-header";const title=document.createElement("div");title.append(text("h4",t.title),text("p",types[t.category]+" · "+(t.due_date?fmt(t.due_date):"Tarihsiz"),"work-record-meta"));
    const overdue=t.due_date&&t.due_date<today();header.append(title,text("span",overdue?"Süresi geçti · "+priorityNames[t.priority]:priorityNames[t.priority],"task-priority "+(overdue?"overdue":t.priority)));card.append(header);
    card.append(text("p","Sorumlu: "+t.assignee_name+" · Atayan: "+t.creator_name,"work-record-meta"));if(t.target_name)card.append(text("p","Firma / konuk: "+t.target_name+(t.contact_name?" · "+t.contact_name:""),"work-outcome"));
