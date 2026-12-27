@@ -756,7 +756,7 @@
 
   </style>
 <link rel="stylesheet" href="oht-notifications.css?v=20261225-01"><link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d2031"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="OHT"><link rel="apple-touch-icon" href="assets/pwa/icon-180.png"><link rel="stylesheet" href="oht-app.css?v=20261227-07"><link rel="stylesheet" href="flight-board.css?v=20261227-01"></head>
+<meta name="theme-color" content="#0d2031"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="OHT"><link rel="apple-touch-icon" href="assets/pwa/icon-180.png"><link rel="stylesheet" href="oht-app.css?v=20261227-07"><link rel="stylesheet" href="flight-board.css?v=20261227-02"></head>
 
 <body>
 
@@ -1252,7 +1252,10 @@
         backdrop.hidden = true;
         document.body.classList.remove("panel-menu-open");
         menuToggle.setAttribute("aria-expanded", "false");
-        if (restoreFocus) menuToggle.focus();
+        if (restoreFocus) {
+          const dockMenu = document.body.classList.contains("oht-app-board") ? document.querySelector('.oht-app-bottom [data-flight-nav="menu"]') : null;
+          (dockMenu && dockMenu.getClientRects().length ? dockMenu : menuToggle).focus({ preventScroll: true });
+        }
       }
 
       function openMenu() {
@@ -1606,6 +1609,6 @@
   <script src="oht-notifications.js?v=20261227-02"></script>
   <script src="yonetim-paneli.js?v=20261227-02"></script>
 
-<script src="oht-app.js?v=20261227-07"></script>
+<script src="oht-app.js?v=20261227-08"></script>
 <script src="flight-board.js?v=20261227-01"></script></body>
 </html>
