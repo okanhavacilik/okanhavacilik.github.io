@@ -23,15 +23,15 @@ async function uploadReceipt(file,eventId){if(!file)throw Error("Dekont dosyası
 async function discardReceipt(path){if(path)try{await memberClient.storage.from("oht-event-receipts").remove([path])}catch{}}
 function receiptInput(){const i=el("input");i.type="file";i.accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png";i.required=true;return i}
 function labeled(label,input){const l=el("label",label);l.append(input);return l}
-function qrTicket(root,title,person,token,checkedAt,used=false){
+function qrTicket(root,title,person,token,checkedAt,used=false,eventCode=null){
 const box=el("div",null,"ticket-pass");box.append(el("strong",title+" · "+person));if(used||checkedAt){box.append(el("p","Giriş kaydedildi ✓"+(checkedAt?" · "+timeText(checkedAt):""),"ticket-good"));root.append(box);return}
 if(!ticketUuid(token)){box.append(el("p","Bilet hazırlanıyor. Biraz sonra yenile.","small"));root.append(box);return}
-const content=el("div",null,"ticket-qr-content"),qr=el("div",null,"ticket-qr"),data="OHT1:"+token;
+const content=el("div",null,"ticket-qr-content"),qr=el("div",null,"ticket-qr"),data=eventCode?"OHT2:"+eventCode+":"+token:"OHT1:"+token;
 try{if(typeof QRCode!=="function")throw Error();new QRCode(qr,{text:data,width:192,height:192,colorDark:"#102534",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch{qr.textContent="QR görüntüsü açılamadı. Giriş kodunu görevliye göster."}
 const short=token.replace(/-/g,"").slice(0,12).toUpperCase().match(/.{4}/g).join("-");
 const quick=el("div",null,"ticket-short-code");quick.append(el("span","Bilet giriş kodu","small"),el("strong",short),button("Kopyala",()=>copyText(short)));
 const manual=el("details",null,"ticket-code-details");manual.append(el("summary","Uzun giriş kodu (alternatif)"),el("p",data,"ticket-code"),button("Kodu kopyala",()=>copyText(data)));
-content.append(qr,el("p","Etkinlik girişinde görevliye göster.","small"),quick,manual);box.append(content);root.append(box)}
+if(eventCode)content.append(el("strong","Etkinlik kodu: "+eventCode));content.append(qr,el("p","Etkinlik girişinde görevliye göster.","small"),quick,manual);box.append(content);root.append(box)}
 function focusEvent(id){requestAnimationFrame(()=>{const c=[...document.querySelectorAll("[data-oht-event]")].find(e=>e.dataset.ohtEvent===id);if(c)c.scrollIntoView({behavior:"smooth",block:"start"})})}
 async function refreshEvent(id){await refresh();focusEvent(id)}
 function registrationCard(c,p,onCancel){const form=el("form",null,"ticket-form");const name=el("input");name.value=profile.full_name||"";name.required=true;name.minLength=2;name.maxLength=100;name.autocomplete="name";form.append(labeled("Adın ve soyadın",name));const paid=Number(p.event_fee)>0;const quantity=el("select");const single=el("option",paid?"1 kişi · "+feeText(p.event_fee):"1 kişi · ücretsiz");single.value="1";quantity.append(single);if(paid&&p.pair_fee!=null){const o=el("option","2 kişi · "+feeText(p.pair_fee));o.value="2";o.disabled=p.capacity!=null&&p.capacity-p.reserved_count<2;quantity.append(o);form.append(labeled("Bilet paketi",quantity))}const guest=el("input");guest.minLength=2;guest.maxLength=100;guest.placeholder="İkinci kişinin adı ve soyadı";const guestLabel=labeled("İkinci katılımcı",guest);guestLabel.hidden=true;form.append(guestLabel);
@@ -63,8 +63,8 @@ if(r){
  c.append(status);if(r.amount_due>0)c.append(el("p",r.quantity+" kişilik paket · "+feeText(r.amount_due),"small"));if(r.payment_review_note&&state==="rejected")c.append(el("p","Yönetimin notu: "+r.payment_review_note,"ticket-error"));
  if(state==="rejected"&&!past)receiptReplacement(c,p,r);
  if(state==="pending"){c.append(el("p","Yönetim dekontunu inceleyince QR biletin burada otomatik açılacak.","small"));const actions=el("div",null,"ticket-event-actions");actions.append(button("Durumu yenile",()=>refreshEvent(p.id)));if(!past){const replace=button("Dekontu değiştir",()=>{replace.remove();receiptReplacement(c,p,r)});actions.append(replace)}c.append(actions)}
- if(settled){qrTicket(c,r.companion_of?"Eşlikçi bileti":"Giriş QR biletin",r.registration_name||profile.full_name,r.ticket_token,r.attended_at,r.attended);
- if(r.quantity===2){qrTicket(c,"İkinci giriş QR bileti",r.guest_name,r.guest_token,r.guest_checked_at);
+ if(settled){qrTicket(c,r.companion_of?"Eşlikçi bileti":"Giriş QR biletin",r.registration_name||profile.full_name,r.ticket_token,r.attended_at,r.attended,p.event_code);
+ if(r.quantity===2){qrTicket(c,"İkinci giriş QR bileti",r.guest_name,r.guest_token,r.guest_checked_at,false,p.event_code);
  if(r.guest_claim_code){const box=el("details",null,"ticket-claim");box.append(el("summary","İkinci bileti arkadaşına bağla"),el("p","Arkadaşın aynı etkinlikte bağlantı kodunu kullanarak biletini kendi hesabına bağlayabilir.","small"));copyLine(box,"Bilet bağlantı kodu",r.guest_claim_code);c.append(box)}else if(r.guest_claimed_by)c.append(el("p","İkinci bilet üye hesabına bağlandı.","small"))}}
  if(!past&&!r.attended&&!r.companion_of&&["free","rejected"].includes(state))c.append(button("Kaydı iptal et",async()=>{if(!confirm("Kaydını iptal etmek istediğine emin misin?"))return;assert(await memberClient.from("oht_member_reservations").delete().eq("post_id",p.id).eq("user_id",user.id).select("post_id").single());await refreshEvent(p.id);setStatus("status","Rezervasyon iptal edildi.")}));
 }else{
