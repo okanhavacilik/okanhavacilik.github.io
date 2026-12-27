@@ -41,6 +41,7 @@ async function openRecord(n){
  else if(n.route==="group-chat"){if(window.ohtChatOpenGroup)window.ohtChatOpenGroup();else $("panel-chat-button")?.click()}
  else if(n.route==="chat"){if(window.ohtChatOpenPeer)await window.ohtChatOpenPeer(n.target_id);else $("panel-chat-button")?.click()}
  else if(n.route.startsWith("corp-")){if(window.ohtCorpOpenRecord)await window.ohtCorpOpenRecord(n.route.slice(5),n.target_id);else $("corp-nav-"+n.route.slice(5))?.click()}
+ else if(n.route==="event-checkin"){location.href="yonetim-etkinlik-katilim.html?event="+encodeURIComponent(n.target_id||"");return}
  else if(n.route==="work")$("panel-work-button")?.click();
  else $("panel-home-button")?.click();
  void refresh();

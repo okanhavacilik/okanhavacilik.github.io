@@ -1004,6 +1004,8 @@ async function protectManagementPanel() {
 
   currentUser = user;
   currentAdmin = adminData;
+  const eventCheckinButton=document.getElementById("event-checkin-button");
+  if(eventCheckinButton){eventCheckinButton.hidden=false;eventCheckinButton.onclick=()=>{location.href="yonetim-etkinlik-katilim.html";};}
 
   await renderManagementProfile(adminData);
 
