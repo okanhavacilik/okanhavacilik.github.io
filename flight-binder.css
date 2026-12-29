@@ -52,8 +52,11 @@ button.fxb-pocket:has(.fx-card-art){cursor:pointer}
 .fxb-cover-grain{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse at var(--shine-x,30%) var(--shine-y,18%),#e7edf027,transparent 45%),linear-gradient(141deg,#b4c0c211 0%,transparent 47%,#0009 100%);pointer-events:none}
 .fxb-stitch{position:absolute;z-index:2;inset:10px 11px 10px 12px;border:1.4px dashed #aaa69d91;border-radius:13px 18px 18px 13px;filter:drop-shadow(0 1px 1px #000);box-shadow:inset 0 0 0 1px #0003;pointer-events:none}
 .fxb-spine-ridge{position:absolute;left:0;top:1%;bottom:1%;width:8%;border-radius:17px 0 0 17px;background:linear-gradient(90deg,#0009,#2c2e2f11 47%,#0008 92%,#acb3b20c);pointer-events:none}
-.fxb-cover-brand{position:absolute;top:47%;width:100%;text-align:center;transform:translateY(-50%);font-weight:840;font-size:clamp(29px,6vw,40px);letter-spacing:-1.9px;font-style:italic;color:#aeb3b4;text-shadow:0 -1px 0 #e8e9e74d,0 1px 1px #000,1px 2px 3px #000c,-1px -1px 1px #a5aaa438;filter:drop-shadow(0 2px 1px #0009);pointer-events:none}
-.fxb-cover-brand span{color:#818d99;text-shadow:0 -1px 0 #e9f7ff57,0 2px 1px #000,0 3px 4px #0007}
+.fxb-cover-brand{position:absolute;top:47%;width:100%;text-align:center;transform:translateY(-50%);display:grid;grid-template-areas:"engraving";font-weight:840;font-size:clamp(29px,6vw,40px);letter-spacing:-1.9px;font-style:italic;line-height:1.3;pointer-events:none}
+ /* A recessed, laser-burnished mark: dark cut at the upper edge, fine lit lower lip,
+    and the same leather grain inside the lettering instead of metallic ink. */
+.fxb-cover-brand::before{content:attr(data-engraving);grid-area:engraving;color:#171513;text-shadow:0 -1.15px 0 #000e,-.65px -.35px .5px #000b,0 1px .25px #b1a99b8c,.5px 1.65px 1.3px #82766955}
+.fxb-cover-brand span{grid-area:engraving;color:#5b5347;background-image:radial-gradient(ellipse at var(--shine-x,30%) var(--shine-y,18%),#d9c9ab32,transparent 67%),linear-gradient(155deg,#8479655c,#9e8c6b5c 56%,#625a4c38),var(--grain);background-size:100% 100%,100% 100%,var(--pw) var(--ph);background-position:center;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:.25px #201b16a8}
 .fxb-zip-track{position:absolute;z-index:-1;filter:drop-shadow(1px 2px 2px #000b);opacity:.88}
 .fxb-zip-top{height:6px;left:6%;right:5%;top:-3px;border-radius:8px 13px 0 0;background:repeating-linear-gradient(90deg,#101113 0 2px,#83878a88 2px 3px,#26292b 3px 5px)}
 .fxb-zip-side{width:6px;right:-4px;top:4%;bottom:4%;border-radius:0 8px 8px 0;background:repeating-linear-gradient(0deg,#111315 0 2px,#75797b90 2px 3px,#202326 3px 5px)}
