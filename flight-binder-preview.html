@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0d10"><meta name="robots" content="noindex,nofollow">
+<title>FlightXeno — Deri koleksiyon albümü</title>
+<link rel="stylesheet" href="flight-binder.css?v=20261229-01">
+</head>
+<body class="fxb-page">
+<main class="fxb-main">
+ <header class="fxb-header">
+  <a href="oht-app.html" class="fxb-back" aria-label="FlightXeno uygulamasına dön">‹ <span>Uygulamaya dön</span></a>
+  <span class="fxb-brand">Flight<span>Xeno</span></span>
+ </header>
+ <section class="fxb-top">
+  <div><h1>Koleksiyon albümüm</h1><p>Kartlarını sakla ve yeniden keşfet.</p></div>
+  <div class="fxb-count"><strong id="ownedCount">5</strong><span>/ 30</span></div>
+ </section>
+ <div class="fxb-divider"><i id="ownedProgress"></i></div>
+ <div class="fxb-album-frame">
+  <div class="fxb-stage" id="stage">
+   <div class="fxb-book" id="book">
+    <div class="fxb-shadow"></div>
+    <div class="fxb-board fxb-board-left"></div>
+    <div class="fxb-board fxb-board-right"></div>
+    <div class="fxb-page-stack"></div>
+    <div class="fxb-leaf fxb-leaf-left" id="leftLeaf"></div>
+    <div class="fxb-leaf fxb-leaf-right" id="rightLeaf"></div>
+    <div class="fxb-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+    <button type="button" class="fxb-cover" id="cover" aria-label="Deri koleksiyon albümünü aç">
+     <div class="fxb-cover-face fxb-leather">
+      <div class="fxb-zip-track fxb-zip-top"></div><div class="fxb-zip-track fxb-zip-side"></div><div class="fxb-zip-track fxb-zip-bottom"></div>
+      <div class="fxb-cover-grain"></div>
+      <div class="fxb-stitch"></div>
+      <div class="fxb-spine-ridge"></div>
+      <div class="fxb-cover-brand">Flight<span>Xeno</span></div>
+      <span class="fxb-zip-pull" id="zipPull" aria-hidden="true"><i></i><b></b></span>
+     </div>
+     <div class="fxb-cover-inside fxb-leather"><div class="fxb-stitch"></div><span>FlightXeno</span></div>
+    </button>
+   </div>
+  </div>
+  <div class="fxb-album-actions">
+    <button type="button" id="openAlbum" class="fxb-primary">Albümü aç <span>↗</span></button>
+    <div class="fxb-pagination" id="pagination" hidden>
+     <button type="button" id="prev" aria-label="Önceki föy">‹</button>
+     <span id="pageStatus">Föy 1 / 4</span>
+     <button type="button" id="next" aria-label="Sonraki föy">›</button>
+     <button type="button" id="closeAlbum" aria-label="Albümü kapat" class="fxb-close-album">Kapat</button>
+    </div>
+  </div>
+ </div>
+ <button class="fxb-pack" id="packButton" type="button">
+  <span class="fxb-pack-img"><img src="flightxeno/pack-front.webp" alt=""></span>
+  <span class="fxb-pack-copy"><strong>Yeni kart paketin hazır</strong><span>Prism Pack · Aç ve albümüne yerleştir</span></span>
+  <span class="fxb-pack-arrow" aria-hidden="true">›</span>
+ </button>
+ <section class="fxb-test">
+  <div class="fxb-test-head"><h2>Tasarım önizlemesi</h2><button id="reset" type="button">Sıfırla</button></div>
+  <label for="testCard">Deneme kartı</label>
+  <select id="testCard"></select>
+  <p>Örnek koleksiyondur. Kart açılışları üyelik hesabına kaydedilmez.</p>
+ </section>
+ <div class="fxb-announcement" id="announce" role="status" aria-live="polite"></div>
+</main>
+<dialog class="fxb-detail" id="detail" aria-labelledby="detailTitle">
+ <button type="button" class="fxb-detail-close" aria-label="Kart detayını kapat">×</button>
+ <div id="detailContent"></div>
+</dialog>
+<script src="flightxeno/collection.js?v=20261229-01"></script>
+<script src="flight-binder.js?v=20261229-01"></script>
+</body>
+</html>

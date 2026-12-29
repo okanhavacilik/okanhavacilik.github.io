@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080a14"><title>FlightXeno · Prism Pack</title>
+<link rel="stylesheet" href="collection.css?v=20261229-01">
+</head>
+<body>
+<div id="app">
+<header>
+<div class="brand">Flight<b>Xeno</b></div>
+<div class="header-actions"><span class="progress" id="progress">0 / 30</span><button id="reset" class="btn" type="button" aria-label="Paketi sıfırla">Sıfırla</button></div>
+</header>
+<main class="stage" id="stage">
+<div class="floor"></div><div class="halo" id="halo"></div><canvas id="fx-back" class="fx-layer fx-back" aria-hidden="true"></canvas>
+<canvas id="gl" tabindex="0" aria-label="Holografik paket ve koleksiyon kartı. Döndürmek için sürükleyin."></canvas>
+<div class="fallback-scene" id="fallback-scene" hidden></div><canvas id="fx-front" class="fx-layer fx-front" aria-hidden="true"></canvas>
+<div class="hint" id="hint">Sürükle · İki parmakla çevir</div>
+<div class="stage-message" id="stage-message" hidden role="status">Paket hazırlanıyor…</div>
+</main>
+<footer>
+<div class="card-copy"><h1 id="title">Prism Pack</h1><p id="desc">Yeni pasaport damgan seni bekliyor.</p></div>
+<button class="primary" id="open" type="button" disabled>Paketi aç</button>
+<button class="replay" id="replay" type="button" hidden>Tekrar aç</button>
+<div class="axes" aria-label="Döndürme eksenleri"><button data-axis="x" aria-label="X ekseninde döndür" type="button">X</button><button data-axis="y" aria-label="Y ekseninde döndür" type="button">Y</button><button data-axis="z" aria-label="Z ekseninde döndür" type="button">Z</button><button id="flip" type="button" hidden>Yüzü çevir</button></div>
+<section class="test-picker"><label for="mode">Açılış testi</label><select id="mode" aria-label="Test edilecek kart veya açılış sırası"><option value="sequence">Sırayla aç</option><option value="random">Karışık aç (tekrarsız)</option><optgroup label="Belirli bir kartı dene" id="choices"></optgroup></select></section>
+<p class="sr-only" aria-live="polite" id="live"></p>
+</footer></div>
+<script src="collection.js?v=20261229-01"></script><script src="renderer-geometry.js?v=20261229-01"></script><script src="reveal-fx.js?v=20261229-01"></script><script src="collection-app.js?v=20261229-01"></script>
+</body></html>
+
