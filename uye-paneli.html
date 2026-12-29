@@ -1,3 +1,54 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Üye Portalı | OHT</title><link rel="stylesheet" href="uye.css?v=20261224-08"><link rel="stylesheet" href="oht-notifications.css?v=20261225-01"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="oht-tickets.css?v=20261227-04"><meta name="theme-color" content="#0d2031"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="OHT"><link rel="apple-touch-icon" href="assets/pwa/icon-180.png"><link rel="stylesheet" href="oht-app.css?v=20261227-07"><link rel="stylesheet" href="flight-member.css?v=20261227-03"><link rel="stylesheet" href="flight-packet.css?v=20261229-01">
-</head><body><header class="top member-top"><a class="brand" href="index.html"><span class="brandmark" aria-hidden="true">✈</span><span>OKAN HAVACILIK<br>TOPLULUĞU</span></a><span class="muted small" id="top-name"></span><div class="row member-actions"><button class="secondary member-menu" id="member-menu" aria-expanded="false" aria-controls="sidebar" type="button">☰ Menü</button><button class="secondary" id="logout" type="button" aria-label="Üye oturumunu kapat">Çıkış yap</button></div></header><div id="loading" class="admin-shell status">Oturum kontrol ediliyor…</div><main id="portal" class="shell" hidden><nav class="sidebar" id="sidebar" aria-label="Üye menüsü"><h2>ÜYE PORTALI</h2><button data-view="home" class="active">⌂ &nbsp; Ana sayfa</button><button data-view="career">✈ &nbsp; Kariyer Radarı</button><button data-view="academy">▤ &nbsp; OHT Akademi</button><button data-view="quiz">◇ &nbsp; Bilgi Yarışmaları</button><button data-view="event">◷ &nbsp; Etkinliklerim</button><button data-view="archive">▣ &nbsp; Etkinlik Arşivi</button><button data-view="passport">▧ &nbsp; Havacılık Pasaportum</button><button data-view="poll">☷ &nbsp; Fikir Sandığı</button><button data-view="profile">⚙ &nbsp; Hesabım</button></nav><section class="page"><button id="portal-back" class="portal-back no-print" type="button" hidden><span aria-hidden="true">←</span> Ana panele dön</button><div id="status" class="status" role="status" aria-live="polite"></div><div id="view"></div></section></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="uye-auth.js?v=20261224-01"></script><script src="oht-notifications.js?v=20261227-02"></script><script src="vendor/qrcode.min.js"></script><script src="flightxeno/collection.js?v=20261229-01"></script><script src="flight-packet.js?v=20261229-01"></script><script src="flight-member.js?v=20261229-01"></script>
-<script src="uye-paneli.js?v=20261229-01"></script><script src="oht-app.js?v=20261227-09"></script></body></html>
+<link rel="stylesheet" href="flight-album.css?v=20261229-06"></head><body><header class="top member-top"><a class="brand" href="index.html"><span class="brandmark" aria-hidden="true">✈</span><span>OKAN HAVACILIK<br>TOPLULUĞU</span></a><span class="muted small" id="top-name"></span><div class="row member-actions"><button class="secondary member-menu" id="member-menu" aria-expanded="false" aria-controls="sidebar" type="button">☰ Menü</button><button class="secondary" id="logout" type="button" aria-label="Üye oturumunu kapat">Çıkış yap</button></div></header><div id="loading" class="admin-shell status">Oturum kontrol ediliyor…</div><main id="portal" class="shell" hidden><nav class="sidebar" id="sidebar" aria-label="Üye menüsü"><h2>ÜYE PORTALI</h2><button data-view="home" class="active">⌂ &nbsp; Ana sayfa</button><button data-view="career">✈ &nbsp; Kariyer Radarı</button><button data-view="academy">▤ &nbsp; OHT Akademi</button><button data-view="quiz">◇ &nbsp; Bilgi Yarışmaları</button><button data-view="event">◷ &nbsp; Etkinliklerim</button><button data-view="archive">▣ &nbsp; Etkinlik Arşivi</button><button data-view="passport">▧ &nbsp; Koleksiyon albümüm</button><button data-view="poll">☷ &nbsp; Fikir Sandığı</button><button data-view="profile">⚙ &nbsp; Hesabım</button></nav><section class="page"><button id="portal-back" class="portal-back no-print" type="button" hidden><span aria-hidden="true">←</span> Ana panele dön</button><div id="status" class="status" role="status" aria-live="polite"></div><div id="view"></div></section></main><template id="flightAlbumTemplate"><section class="fxb-main fxb-member-album"> <section class="fxb-top">
+  <div><h1>Koleksiyon albümüm</h1><p>Kartlarını sakla ve yeniden keşfet.</p></div>
+  <div class="fxb-count"><strong id="ownedCount">—</strong><span>/ 30</span></div>
+ </section>
+ <div class="fxb-divider"><i id="ownedProgress"></i></div>
+ <div class="fxb-album-frame">
+  <div class="fxb-stage" id="stage">
+   <div class="fxb-book" id="book">
+    <div class="fxb-shadow"></div>
+    <div class="fxb-board fxb-board-left"></div>
+    <div class="fxb-board fxb-board-right"></div>
+    <div class="fxb-page-stack"></div>
+    <div class="fxb-leaf fxb-leaf-left" id="leftLeaf"></div>
+    <div class="fxb-leaf fxb-leaf-right" id="rightLeaf"></div>
+    <div class="fxb-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+    <button type="button" class="fxb-cover" id="cover" aria-label="Deri koleksiyon albümünü aç">
+     <div class="fxb-cover-face fxb-leather">
+      <div class="fxb-zip-track fxb-zip-top"></div><div class="fxb-zip-track fxb-zip-side"></div><div class="fxb-zip-track fxb-zip-bottom"></div>
+      <div class="fxb-cover-grain"></div>
+      <div class="fxb-stitch"></div>
+      <div class="fxb-spine-ridge"></div>
+      <div class="fxb-cover-brand"><img src="assets/flightxeno-deboss.webp?v=20261229-05" alt="FlightXeno" decoding="sync"></div>
+      <span class="fxb-zip-pull" id="zipPull" aria-hidden="true"><i></i><b></b></span>
+     </div>
+     <div class="fxb-cover-inside fxb-leather"><div class="fxb-stitch"></div><span>FlightXeno</span></div>
+    </button>
+   </div>
+  </div>
+  <div class="fxb-album-actions">
+    <button type="button" id="openAlbum" class="fxb-primary">Albümü aç <span>↗</span></button>
+    <div class="fxb-pagination" id="pagination" hidden>
+     <button type="button" id="prev" aria-label="Önceki föy">‹</button>
+     <span id="pageStatus">Föy 1 / 4</span>
+     <button type="button" id="next" aria-label="Sonraki föy">›</button>
+     <button type="button" id="closeAlbum" aria-label="Albümü kapat" class="fxb-close-album">Kapat</button>
+    </div>
+  </div>
+ </div>
+ <button class="fxb-pack" id="packButton" type="button">
+  <span class="fxb-pack-img"><img src="flightxeno/pack-front.webp" alt=""></span>
+  <span class="fxb-pack-copy"><strong>Yeni kart paketin hazır</strong><span>Prism Pack · Aç ve albümüne yerleştir</span></span>
+  <span class="fxb-pack-arrow" aria-hidden="true">›</span>
+ </button>
+ <div class="fxb-member-status" id="albumStatus" role="status" hidden></div>
+ <button id="albumRetry" type="button" class="fxb-primary fxb-retry" hidden>Yeniden dene</button>
+ <p class="fxb-legacy-note" id="legacyNote" hidden></p>
+ <div class="fxb-announcement" id="announce" role="status" aria-live="polite"></div>
+</section><dialog class="fxb-detail" id="detail" aria-labelledby="detailTitle">
+ <button type="button" class="fxb-detail-close" aria-label="Kart detayını kapat">×</button>
+ <div id="detailContent"></div>
+</dialog></template><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="uye-auth.js?v=20261224-01"></script><script src="oht-notifications.js?v=20261227-02"></script><script src="vendor/qrcode.min.js"></script><script src="flightxeno/collection.js?v=20261229-01"></script><script src="flight-packet.js?v=20261229-01"></script><script src="flight-member.js?v=20261229-01"></script>
+<script src="flight-album.js?v=20261229-06"></script><script src="uye-paneli.js?v=20261229-06"></script><script src="oht-app.js?v=20261229-06"></script></body></html>
+
