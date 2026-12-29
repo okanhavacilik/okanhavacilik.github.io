@@ -17,6 +17,7 @@ const hash=s=>[...String(s)].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0);
 const assetRE=/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(png|jpg|jpeg|webp)$/i;
 window.ohtFlightPassport=function(root,{profile,reservations,posts,attempts,stamps,client,claims=[],claimsLoaded=false,claimsError=false,onClaim,onRetry}){
  const entries=eventItems(reservations,posts,stamps),opened=new Set(claims.map(c=>typeof c==="string"?c:c.event_id)),pages=Math.max(1,Math.ceil(entries.length/PAGE_SIZE)),last=pages+1;
+ const cardClaims=new Map(claims.filter(c=>c&&typeof c==="object").map(c=>[c.event_id,c.card_index]));for(const e of entries)e.cardIndex=cardClaims.get(e.id);
  const pending=()=>entries.filter(e=>!opened.has(e.id));const openedCount=()=>entries.filter(e=>opened.has(e.id)).length;
  page=Math.max(0,Math.min(page,last));
  const section=el("section","flight-passport"),top=el("div","fp-heading");
@@ -30,6 +31,7 @@ window.ohtFlightPassport=function(root,{profile,reservations,posts,attempts,stam
  const close=btn("×","fp-detail-close",closeDetail);close.setAttribute("aria-label","Damga detayını kapat");
  const detailBody=el("div","fp-detail-body");detail.append(close,detailBody);detail.addEventListener("click",ev=>{if(ev.target===detail)closeDetail()}); 
  function showDetail(event){detailBody.replaceChildren(el("h2",null,event.title));detailBody.firstChild.id="fp-detail-title";
+  if(Number.isInteger(event.cardIndex)){const card=window.FX_CARD_ART?.(event.cardIndex);if(card){card.classList.add("fp-detail-collectible");detailBody.append(card,el("h3",null,window.FX_CARDS[event.cardIndex].name),el("p","fp-collectible-rarity",window.FX_RARITY(event.cardIndex)))}}
   if(event.asset&&assets.get(event.asset)){const img=el("img","fp-large-art");img.src=assets.get(event.asset);img.alt="";detailBody.append(img)}
   detailBody.append(el("p",null,fmt(event.date)||"Tarih eklenmemiş"),el("p","fp-detail-confirm","✓ Katılım doğrulandı"));
   if(typeof detail.showModal==="function"){if(!detail.open)detail.showModal()}else{detail.setAttribute("open","");detail.hidden=false}
@@ -57,7 +59,7 @@ window.ohtFlightPassport=function(root,{profile,reservations,posts,attempts,stam
    const code=hash(ev.id)%5;stamp.dataset.ink=String(code);stamp.classList.toggle("fp-round-stamp",code===1||code===3);
    stamp.setAttribute("aria-label",ev.title+", "+fmt(ev.date)+", onaylı katılım. Detayları aç.");
    const art=el("div","fp-stamp-art"),fallback=el("span","fp-stamp-icon","✈");fallback.setAttribute("aria-hidden","true");art.append(fallback);
-   if(ev.asset&&assetRE.test(ev.asset)){const img=el("img","fp-stamp-img");img.alt="";img.hidden=true;img.onload=()=>{img.hidden=false;fallback.hidden=true;stamp.classList.add("fp-custom-stamp")};img.onerror=()=>{img.hidden=true;fallback.hidden=false;stamp.classList.remove("fp-custom-stamp")};art.append(img);if(!openAssetImages.has(ev.asset))openAssetImages.set(ev.asset,[]);openAssetImages.get(ev.asset).push(img)}
+   if(Number.isInteger(ev.cardIndex)&&window.FX_CARD_ART){art.replaceChildren(window.FX_CARD_ART(ev.cardIndex));stamp.classList.add("fp-collectible-stamp")}else if(ev.asset&&assetRE.test(ev.asset)){const img=el("img","fp-stamp-img");img.alt="";img.hidden=true;img.onload=()=>{img.hidden=false;fallback.hidden=true;stamp.classList.add("fp-custom-stamp")};img.onerror=()=>{img.hidden=true;fallback.hidden=false;stamp.classList.remove("fp-custom-stamp")};art.append(img);if(!openAssetImages.has(ev.asset))openAssetImages.set(ev.asset,[]);openAssetImages.get(ev.asset).push(img)}
    stamp.append(art,el("strong","fp-stamp-name",ev.title),el("span","fp-stamp-date",fmt(ev.date)||"Katılım doğrulandı"));
 
    if(ev.asset&&assets.has(ev.asset)){const image=openAssetImages.get(ev.asset)?.slice(-1)[0];if(image)image.src=assets.get(ev.asset)}
@@ -96,7 +98,7 @@ window.ohtFlightPassport=function(root,{profile,reservations,posts,attempts,stam
   summaryCount.textContent=String(openedCount());rail.replaceChildren();
   if(!claimsLoaded){rail.hidden=!entries.length;if(entries.length){const status=el("p","fp-packet-status",claimsError?"Damga durumu yüklenemedi.":"Damgaların kontrol ediliyor…");rail.append(status);if(claimsError&&onRetry)rail.append(btn("Yenile","fp-packet-retry",onRetry))}return}
   const remaining=pending();rail.hidden=!remaining.length;if(!remaining.length||typeof window.ohtFlightOpenPacket!=="function")return;
-  const trigger=btn("","fp-packet-trigger",async()=>{if(window.ohtFlightPassportIsOpening?.())return;const event=pending()[0];if(!event)return;trigger.disabled=true;try{await window.ohtFlightOpenPacket({event,claim:async id=>!!await onClaim?.(id),asset:async e=>{await assetLoad;return e.asset?assets.get(e.asset)||null:null},root,focusReturn:()=>{if(trigger.isConnected)trigger.focus()},prepareTarget:e=>{const slot=slotMap.get(e.id);if(!section.isConnected||!slot)return null;go(slot.page);return slot.node},land:e=>{
+  const trigger=btn("","fp-packet-trigger",async()=>{if(window.ohtFlightPassportIsOpening?.())return;const event=pending()[0];if(!event)return;trigger.disabled=true;try{await window.ohtFlightOpenPacket({event,claim:async id=>await onClaim?.(id),asset:async e=>{await assetLoad;return e.asset?assets.get(e.asset)||null:null},root,focusReturn:()=>{if(trigger.isConnected)trigger.focus()},prepareTarget:e=>{const slot=slotMap.get(e.id);if(!section.isConnected||!slot)return null;go(slot.page);return slot.node},land:e=>{
    if(!section.isConnected||opened.has(e.id))return;
    opened.add(e.id);const slot=slotMap.get(e.id);if(slot){const stamp=makeStamp(e);slot.node.replaceWith(stamp);slot.node=stamp;stamp.classList.add("fp-stamp-land");pageCounts[slot.index].textContent=entries.slice(slot.index*PAGE_SIZE,(slot.index+1)*PAGE_SIZE).filter(x=>opened.has(x.id)).length+" / 10";stamp.focus?.({preventScroll:true})}
    updatePacketRail();window.ohtFlightStampBadge?.(pending().length);
@@ -126,3 +128,4 @@ window.ohtFlightMemberSetup=function(){
  document.addEventListener("keydown",e=>{if(!wasOpen)return;if(e.key==="Escape"){e.preventDefault();toggle.click()}else if(e.key==="Tab"){const items=[...sidebar.querySelectorAll('button:not([hidden]):not(:disabled),a[href]')].filter(x=>x.getClientRects().length);if(!items.length)return;const a=items[0],b=items[items.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}}});
 };
 })();
+

@@ -71,3 +71,23 @@
 @media(prefers-reduced-motion:reduce){.fp-foil-shine,.fp-pack-halo,.fp-foil-large,.fp-packet-opening .fp-foil-large,.fp-packet-opening .fp-foil-seam,.fp-packet-revealed .fp-foil-large,.fp-packet-revealed .fp-pack-reveal,.fp-packet-revealed .fp-pack-spark,.fp-stamp-land{animation:none!important}.fp-packet-revealed .fp-foil-large{opacity:0}.fp-packet-revealed .fp-pack-reveal{opacity:1;transform:translate(-50%,-50%)}}
 @media print{.fp-packet-rail,.fp-pack-dialog,.fp-flying-stamp,.fp-stamp-badge{display:none!important}}
 .fp-packet-retry{background:#263a58;border:1px solid #8495b5;color:#e8edfb;border-radius:16px;font-size:11px;min-height:34px;padding:5px 10px;margin-left:8px}
+
+
+/* FlightXeno: the approved cinematic scene lives in an isolated frame. */
+.fp-xeno-dialog{width:min(490px,calc(100vw - 14px));height:min(780px,calc(100dvh - 16px));max-height:none;border:1px solid #525c866b;border-radius:24px;background:#080a14;overflow:hidden}
+.fp-xeno-frame{display:block;width:100%;height:100%;border:0;color-scheme:dark;background:#080a14}
+.fp-xeno-host-close{position:absolute;z-index:3;top:12px;right:12px;display:none;width:38px;height:38px;color:#e8ebff;background:#151a2c;border:1px solid #455078;border-radius:50%;font-size:20px}
+.fp-xeno-dialog:focus-within .fp-xeno-host-close:focus-visible{display:block}
+.fp-xeno-packet-icon{display:block;width:39px;height:53px;flex:none;overflow:hidden;transform:rotate(-8deg);filter:drop-shadow(0 4px 6px #0007)}
+.fp-xeno-packet-icon img{width:100%;height:100%;object-fit:contain}
+.fx-card-art{display:block;position:relative;aspect-ratio:63/88;overflow:hidden;border-radius:5%;background:#101525;box-shadow:0 3px 12px #0004}
+.fx-card-art img{position:absolute;max-width:none!important;max-height:none!important;object-fit:fill!important;display:block}
+.fp-collectible-stamp .fp-stamp-art{height:clamp(33px,11vw,54px);width:auto;aspect-ratio:63/88;display:flex;align-items:center;justify-content:center}
+.fp-collectible-stamp .fx-card-art{height:100%;width:auto}
+.fp-collectible-stamp{background:#eff8ff!important;border-color:#aabbd2!important}
+.fp-detail-collectible{width:min(210px,65%);margin:8px auto 12px;box-shadow:0 8px 21px #01051d35}
+.fp-collectible-rarity{text-align:center;font-weight:750}
+.fp-xeno-flight{z-index:11000;pointer-events:none}
+@media(max-width:500px){.fp-xeno-dialog{width:calc(100vw - 10px);height:calc(100dvh - 10px);border-radius:17px}}
+
+.fp-xeno-loading .fp-xeno-host-close{display:block}
