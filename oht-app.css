@@ -1,11 +1,11 @@
-/* FlightOHT · app-only design system. Website styles remain untouched. */
+/* FlightXeno · app-only design system. Website styles remain untouched. */
 :root{--flight-night:#10111b;--flight-panel:#1b1d2a;--flight-line:#303343;--flight-text:#f6f5fb;--flight-muted:#b7bacd;--flight-lilac:#b8adff;--flight-ice:#a9e9e2;--flight-orange:#ffd1a0}
 .oht-launcher,.oht-app-mode{font-family:Inter,"SF Pro Display",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .oht-launcher{margin:0;min-height:100vh;min-height:100dvh;color:var(--flight-text);background:#10111b}
 .oht-launcher *{box-sizing:border-box}
 .launch-shell{width:min(100%,510px);min-height:100dvh;margin:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
 .launch-header,.launch-brand{display:flex;align-items:center;justify-content:space-between;gap:9px}
-.launch-brand img{width:38px;height:38px;border-radius:11px;object-fit:contain}
+.launch-brand{min-height:42px}
 .launch-brand strong{display:block;font-size:25px;line-height:1;letter-spacing:-.065em;font-weight:850;white-space:nowrap}
 .launch-brand strong span{color:var(--flight-lilac)}
 .launch-brand small{display:block;font-size:8px;font-weight:700;letter-spacing:.08em;margin-top:6px;color:var(--flight-muted)}

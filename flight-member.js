@@ -37,7 +37,7 @@ window.ohtFlightPassport=function(root,{profile,reservations,posts,attempts,stam
   if(typeof detail.showModal==="function"){if(!detail.open)detail.showModal()}else{detail.setAttribute("open","");detail.hidden=false}
  }
  const cover=el("article","fp-sheet fp-cover");
- const coverArt=el("img","fp-cover-art");coverArt.src="assets/flight-passport-cover.webp?v=20261227-01";coverArt.alt="FlightOHT Havacılık Pasaportu, bebe mavisi kapak ve altın globus amblemi";coverArt.decoding="async";coverArt.draggable=false;
+ const coverArt=el("img","fp-cover-art");coverArt.src="assets/flight-passport-cover.webp?v=20261227-01";coverArt.alt="FlightXeno Havacılık Pasaportu, bebe mavisi kapak ve altın globus amblemi";coverArt.decoding="async";coverArt.draggable=false;
  const open=btn("Pasaportu aç  →","fp-cover-open",()=>go(1));
  cover.append(coverArt,open);
  function appendPaperArt(sheet){const art=el("img","fp-paper-art");art.src="assets/flight-passport-paper.webp?v=20261227-01";art.alt="";art.setAttribute("aria-hidden","true");art.draggable=false;sheet.append(art)}
