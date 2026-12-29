@@ -8,7 +8,7 @@
 .launch-brand{min-height:42px}
 .launch-brand strong{display:block;font-size:25px;line-height:1;letter-spacing:-.065em;font-weight:850;white-space:nowrap}
 .launch-brand strong span{color:var(--flight-lilac)}
-.launch-brand small{display:block;font-size:8px;font-weight:700;letter-spacing:.08em;margin-top:6px;color:var(--flight-muted)}
+.launch-brand small{display:block;font-size:10px;font-weight:600;letter-spacing:.035em;margin-top:6px;color:var(--flight-muted)}
 .launch-web{display:flex;align-items:center;gap:5px;color:var(--flight-muted);text-decoration:none;border:1px solid #454859;border-radius:99px;padding:9px 12px;white-space:nowrap;font-size:12px;min-height:42px}
 .launch-hero{border-radius:32px;overflow:hidden;position:relative;isolation:isolate;min-height:clamp(300px,82vw,402px);margin:24px 0 23px;background:radial-gradient(ellipse at 70% 40%,#5652a9,#17182e 55%,#10111b)}
 .launch-visual{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#14152425 52%,#10111be5 87%,#10111b),url("assets/pwa/flight-hero.webp") center 42%/cover no-repeat;z-index:-1}
@@ -32,7 +32,7 @@
 .launch-footer{display:flex;align-items:center;gap:12px;color:#a2a5b8;font-size:11px;margin-top:auto;padding-top:23px}
 .footer-line{height:1px;flex:1;background:#373949}
 .oht-launcher a:focus-visible,.oht-app-mode :is(button,a):focus-visible{outline:3px solid #e1d9ff;outline-offset:3px}
-@media(max-width:360px){.launch-shell{padding-left:14px;padding-right:14px}.launch-brand strong{font-size:22px}.launch-brand small{font-size:7px}.launch-web{padding:8px}.launch-hero{margin-top:18px;min-height:290px}.launch-link{min-height:156px}}
+@media(max-width:360px){.launch-shell{padding-left:14px;padding-right:14px}.launch-brand strong{font-size:22px}.launch-brand small{font-size:9px}.launch-web{padding:8px}.launch-hero{margin-top:18px;min-height:290px}.launch-link{min-height:156px}}
 @media(min-width:761px){.launch-shell{padding-top:32px;padding-bottom:28px;min-height:0}.launch-hero{min-height:400px}.launch-footer{padding-top:28px}}
 /* Floating glass dock. Original menu commands, permission checks and auth continue to own navigation. */
 .oht-app-bottom{display:none}
