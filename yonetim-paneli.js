@@ -860,16 +860,16 @@ logoutButton.addEventListener(
     logoutButton.textContent =
       "Çıkış yapılıyor...";
 
-    await createActivityLog(
-      "logout",
-      "management_panel"
-    );
-
-    await window.ohtNotificationsLogout?.();
-    await supabaseClient.auth.signOut();
-
-    window.location.href =
-      "yonetici-girisi.html";
+    try {
+      try { await createActivityLog("logout", "management_panel"); } catch {}
+      try { await window.ohtNotificationsLogout?.(); } catch {}
+      await window.ohtSession.signOut(supabaseClient,"board");
+      window.location.replace("yonetici-girisi.html");
+    } catch {
+      alert("Çıkış tamamlanamadı. Bağlantını kontrol edip tekrar dene.");
+      logoutButton.disabled = false;
+      logoutButton.textContent = "Güvenli Çıkış";
+    }
   }
 );
 
@@ -960,48 +960,35 @@ async function renderManagementProfile(adminData) {
   }
 }
 
+function boardSessionError(){
+  const status=document.getElementById("oht-board-session-status");
+  status.hidden=false;
+  status.textContent="Bağlantı kurulamadı. Oturumun kapatılmadı.";
+  const retry=document.createElement("button");
+  retry.type="button";retry.textContent="Tekrar dene";retry.className="panel-menu-item";
+  retry.onclick=()=>location.reload();
+  status.append(document.createElement("br"),retry);
+}
 async function protectManagementPanel() {
-  const { data, error } =
-    await supabaseClient.auth.getUser();
-
-  const user = data?.user;
-
-  if (error || !user) {
-    window.location.href =
-      "yonetici-girisi.html";
-
-    return;
+  const restored=await window.ohtSession.restore(supabaseClient,"board");
+  if(restored.status==="missing"){location.replace("yonetici-girisi.html");return}
+  if(restored.status==="retry"){boardSessionError();return}
+  const user=restored.user;
+  const {data:adminData,error:adminError}=await supabaseClient.from("admin_users")
+    .select("user_id, email, display_name, role, active").eq("user_id",user.id).maybeSingle();
+  if(adminError){boardSessionError();return}
+  if(!adminData||adminData.active!==true){
+    if(adminData?.active===false){
+      // The login page verifies whether this is a pending onboarding account.
+      location.replace("yonetici-girisi.html");return;
+    }
+    await window.ohtSession.signOut(supabaseClient,"board");
+    location.replace("yonetici-girisi.html");return;
   }
-
-  const {
-    data: adminData,
-    error: adminError
-  } = await supabaseClient
-    .from("admin_users")
-    .select(
-      "user_id, email, display_name, role, active"
-    )
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (
-    adminError ||
-    !adminData ||
-    adminData.active !== true
-  ) {
-    console.error(
-      "Yönetici yetkisi bulunamadı:",
-      adminError
-    );
-
-    await supabaseClient.auth.signOut();
-
-    window.location.href =
-      "yonetici-girisi.html";
-
-    return;
-  }
-
+  window.ohtSession.remember("board");
+  document.getElementById("oht-board-session-status").hidden=true;
+  document.getElementById("panel-overview").hidden=false;
+  document.getElementById("panel-menu-toggle").disabled=false;
   currentUser = user;
   currentAdmin = adminData;
   const eventCheckinButton=document.getElementById("event-checkin-button");
@@ -1025,4 +1012,4 @@ async function protectManagementPanel() {
   await Promise.all([loadApplications(), loadManagementCalendar(), loadManagementNotes()]);
 }
 
-protectManagementPanel();
+protectManagementPanel().catch(boardSessionError);

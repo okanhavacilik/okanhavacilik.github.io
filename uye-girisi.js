@@ -35,9 +35,10 @@ function loading(b){
 }
 async function enter(user){
  if(await isBoard(user)){
-  await memberClient.auth.signOut({scope:"local"});
+  await window.ohtSession.signOut(memberClient,"member");
   changeMode("login");setStatus("auth-status","Bu hesap yönetim kuruluna aittir. Yönetici giriş ekranını kullan.",true);return;
  }
+ window.ohtSession.remember("member");
  location.replace(MEMBER_PANEL);
 }
 function showVerification(message){
@@ -51,7 +52,7 @@ bindEyes();
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(!busy)changeMode(b.dataset.mode)});
 $("forgot").onclick=()=>{if(!busy)changeMode("forgot")};
 $("verify").onclick=()=>{if(!busy)showVerification("E-posta adresini yaz. Kodun yoksa yeni doğrulama kodu iste.")};
-$("back-login").onclick=async()=>{if(busy)return;if(mode==="reset")await memberClient.auth.signOut({scope:"local"});changeMode("login")};
+$("back-login").onclick=async()=>{if(busy)return;if(mode==="reset")await window.ohtSession.signOut(memberClient,"member");changeMode("login")};
 $("otp").addEventListener("input",()=>{$("otp").value=$("otp").value.replace(/\D/g,"").slice(0,8)});
 $("resend").onclick=async()=>{
  if(busy||mode!=="verify"||!$("email").reportValidity())return;
@@ -88,7 +89,7 @@ form.addEventListener("submit",async e=>{
   }else if(mode==="reset"){
    const {error}=await memberClient.auth.updateUser({password});
    if(error)throw error;
-   await memberClient.auth.signOut({scope:"local"});
+   await window.ohtSession.signOut(memberClient,"member");
    changeMode("login");setStatus("auth-status","Şifren değiştirildi. Yeni şifrenle giriş yap.");
   }else{
    const {data,error}=await memberClient.auth.signInWithPassword({email,password});
@@ -105,6 +106,7 @@ const recovery=location.hash.includes("type=recovery")||new URLSearchParams(loca
 let recoverySeen=recovery;
 memberClient.auth.onAuthStateChange(event=>{if(event==="PASSWORD_RECOVERY"){recoverySeen=true;changeMode("reset")}});
 (async()=>{
+ loading(true);
  try{
   const {data}=await memberClient.auth.getSession();
   if(recoverySeen){
@@ -117,6 +119,9 @@ memberClient.auth.onAuthStateChange(event=>{if(event==="PASSWORD_RECOVERY"){reco
    history.replaceState(null,"",location.pathname+location.search);
    return;
   }
-  if(data.session)await enter(data.session.user);
- }catch(e){setStatus("auth-status","Oturum doğrulanamadı. Tekrar giriş yap.",true)}
+  const restored=await window.ohtSession.restore(memberClient,"member");
+  if(restored.status==="ok")await enter(restored.user);
+  else if(restored.status==="retry")throw restored.error;
+ }catch(e){setStatus("auth-status","Bağlantı kurulamadı. Oturumun kapatılmadı; sayfayı yenileyip tekrar dene.",true)}
+ finally{loading(false)}
 })();
