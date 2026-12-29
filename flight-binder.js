@@ -152,7 +152,7 @@ async function openPack(){
  if(!open)return;
  packBusy=true;targetSlot=slot;setUI();
  const dialog=make("dialog","fxb-pack-dialog");dialog.setAttribute("aria-label","FlightXeno Prism Pack");
- const iframe=make("iframe","fxb-pack-frame");iframe.title="FlightXeno 3D kart paketi";iframe.src="flightxeno/binder-reveal.html?embedded=1&binder=1&v=20261229-01";
+ const iframe=make("iframe","fxb-pack-frame");iframe.title="FlightXeno 3D kart paketi";iframe.src="flightxeno/binder-reveal.html?embedded=1&binder=1&v=20261229-02";
  const abort=make("button","fxb-host-close","×");abort.type="button";abort.setAttribute("aria-label","Paketi kapat");dialog.append(iframe,abort);document.body.append(dialog);
  let awarded=false,ending=false,waiting=false;
  const send=()=>iframe.contentWindow?.postMessage({source:"flightxeno-host",type:"claim-result",index:idx},location.origin);
